@@ -210,7 +210,8 @@ function build(lv){
  seed=lv*7919+13;
  const L=LEVELS[lv-1],N=L.N,grid=decode(L.g,N);
  const cols=L.c.map(col=>col.map(([c,n])=>({c,n})));
- S={lv,N,grid,cols,slots:Array(5).fill(null),sc:5,res:new Uint8Array(N*N),bugs:[],crumbs:[],left:N*N,state:'play',extra:false,stuck:0,t:0,miss:0,launched:0,combo:0,lastEat:-1,x2:false,shielded:false,shk:0};
+ const sc=L.s||5;
+ S={lv,N,grid,cols,slots:Array(sc).fill(null),sc,res:new Uint8Array(N*N),bugs:[],crumbs:[],left:N*N,state:'play',extra:false,stuck:0,t:0,miss:0,launched:0,combo:0,lastEat:-1,x2:false,shielded:false,shk:0};
  document.body.dataset.w=Math.floor((lv-1)/20)%5;renderPU();
  $('lvl').textContent='المرحلة '+lv;S.name=L.n;
  renderUI();resize();
@@ -303,20 +304,21 @@ function step(dt){
  S.slots.forEach((s,si)=>{
   if(!s)return;
   s.cool-=dt;
-  if(s.cool<=0&&s.left-s.fly>0){
+  for(let k=0;k<8&&s.cool<=0&&s.left-s.fly>0;k++){
    const t=target(s.c);
    if(t>=0){S.res[t]=1;s.fly++;const x=t%S.N,y=t/S.N|0;
     S.bugs.push({si,c:s.c,t,x:holeX+(rnd()-.5)*20,y:holeY,tx:ox+(x+.5)*cell,ty:oy+(y+.5)*cell,ph:0,sp:260+rnd()*80,w:rnd()*6});
-    s.cool=.07*Math.min(1,28/S.N)}
+    s.cool+=Math.max(.006,Math.min(.07,4/s.n))}
    else s.cool=.15;
   }
+  if(s.cool<-.1)s.cool=0;
  });
  for(const b of S.bugs){
   const tx=b.ph?holeX:b.tx,ty=b.ph?holeY:b.ty;const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);const mv=b.sp*dt*(1+W/600);
   b.a=Math.atan2(dy,dx);b.w+=dt*30;
   if(d<=mv){b.x=tx;b.y=ty;
    if(!b.ph){b.ph=1;S.grid[b.t]=-1;S.res[b.t]=0;S.left--;const s=S.slots[b.si];s.left--;s.fly--;
-    for(let k=0;k<4;k++)S.crumbs.push({x:b.x,y:b.y,vx:(rnd()-.5)*110,vy:-rnd()*110,l:.55,c:PAL[b.c],r:rnd()*6,s:2+rnd()*2.5});
+    for(let k=0;k<(S.crumbs.length>400?1:3);k++)S.crumbs.push({x:b.x,y:b.y,vx:(rnd()-.5)*110,vy:-rnd()*110,l:.55,c:PAL[b.c],r:rnd()*6,s:2+rnd()*2.5});
     S.combo=S.t-S.lastEat<.3?S.combo+1:0;S.lastEat=S.t;
     if(S.combo%3==0)beep(520*Math.pow(2,Math.min(S.combo,36)/24),.035);
     if(s.left<=0){S.slots[b.si]=null;renderUI();sparks(holeX,holeY-14,12,[PAL[b.c],'#ffd43b','#fff']);beep(1046,.07);setTimeout(()=>beep(1568,.09),70)}else uiT=1;
