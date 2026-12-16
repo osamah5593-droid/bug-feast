@@ -155,7 +155,7 @@ if (require.main === module) {
     const lv = i + 1; if (only.length && !only.includes(lv)) return;
     const t0 = Date.now();
     let r = null; // if the exact count isn't found in time, try again with a few boxes less
-    for (const fewer of [0, 3, 6]) { r = solveLevel(L, lv, +process.env.BUDGET || 1, fewer); if (r) break }
+    for (const fewer of (process.env.FEWER || "0,3,6").split(",").map(Number)) { r = solveLevel(L, lv, +process.env.BUDGET || 1, fewer); if (r) break }
     if (!r) { fails.push(lv); console.log(lv, 'FAILED', 'target', WAYS(lv)); return }
     levels[i] = r;
     if (process.env.OUT) { fs.writeFileSync(path.join(process.env.OUT, lv + '.json'), JSON.stringify(r)); console.log(lv, 'ok', r.sm + '%', ((Date.now() - t0) / 1000).toFixed(0) + 's'); return }
