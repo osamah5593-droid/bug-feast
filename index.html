@@ -11,98 +11,119 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#2ec4b6">
-<meta name="claude:search" content="لعبة ألغاز للجوال: صورة من مربعات بكسل ملونة، وتطلق صناديق خنافس ملونة لتأكل البكسلات من لونها من الأطراف إلى الداخل حتى تختفي الصورة. خمس خانات فقط للصناديق، فاختر الترتيب بذكاء. A pixel-eating color sorting puzzle game for iPhone with bugs, queues and levels.">
+<meta name="theme-color" content="#5ec8ff">
+<meta name="claude:search" content="لعبة ألغاز للجوال: صورة من مربعات بكسل ملونة على مفرش نزهة، وتطلق صناديق خنافس ملونة لتأكل البكسلات من لونها من الأطراف إلى الداخل. خريطة مراحل على شكل طريق متعرج يمر بالتراب والغابة وبلاط المطبخ والشاطئ حتى السماء. A pixel-eating color sorting puzzle game for iPhone with a winding level map.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#2ec4b6,#0d3b40);--bg2:light-dark(#25a99d,#0a2f33);--card:light-dark(#ffffff,#16262b);--ink:light-dark(#13213a,#eef6f5);--soft:light-dark(#e7f7f5,#1e3439);--acc:#ff5d73;--hole:#3b2417}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--ink:#2b2340;--wood:#b8743c;--wood2:#8a5224;--acc:#ff4f79;--acc2:#c9284f}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
-background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.18) 0 60px,transparent 61px),radial-gradient(circle at 85% 30%,rgba(255,255,255,.12) 0 40px,transparent 41px)}
-#app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px)}
-header{display:flex;align-items:center;gap:8px}
-header h1{flex:1;margin:0;text-align:center;font-size:26px;line-height:1.05;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
-.ib{height:44px;min-width:44px;border:0;border-radius:14px;background:#fff;color:#13213a;font:800 16px "Baloo Bhaijaan 2",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.18);padding:0 10px;cursor:pointer}
-.ib:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
-.ib.on{background:#ffd23f}
-.ib:focus-visible,.box:focus-visible,.big:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
-#stage{flex:1;display:flex;align-items:center;justify-content:center;margin-top:8px;min-height:0}
-#cv{display:block;border-radius:22px;background:var(--card);box-shadow:0 8px 0 var(--bg2),0 14px 30px rgba(0,0,0,.15)}
-#slots{display:grid;grid-template-columns:repeat(var(--sc,5),minmax(0,1fr));gap:8px;margin-top:12px}
-.slot{height:56px;border-radius:14px;background:rgba(255,255,255,.35);border:2px dashed rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.slot .box{position:absolute;inset:0;height:auto}
-.slot .bar{position:absolute;bottom:0;right:0;left:0;height:5px;background:rgba(0,0,0,.25)}
-.slot .bar i{display:block;height:100%;background:#fff}
-#queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+body{margin:0;color:var(--ink);font:16px/1.4 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+background:
+ radial-gradient(ellipse 90px 34px at 18% 9%,#fff 98%,transparent),radial-gradient(ellipse 60px 26px at 27% 7%,#fff 98%,transparent),
+ radial-gradient(ellipse 80px 30px at 86% 17%,rgba(255,255,255,.9) 98%,transparent),radial-gradient(ellipse 50px 22px at 78% 15%,rgba(255,255,255,.9) 98%,transparent),
+ linear-gradient(#45b6fe 0%,#9fe0ff 42%,#7fd96b 42%,#56bf4a 100%)}
+#app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 0 0}
+header{display:flex;align-items:center;gap:10px;padding:0 12px}
+.badge{flex:1;display:flex;justify-content:center}
+.badge span{background:linear-gradient(#d08a4c,#a8622c);border:3px solid #7a431c;border-radius:16px;padding:2px 22px 0;color:#fff;font-size:24px;font-weight:800;line-height:1.35;text-shadow:0 2px 0 #6b3a17;box-shadow:inset 0 3px 0 rgba(255,255,255,.3),0 4px 0 #5e3314}
+.ib{width:48px;height:48px;border:3px solid #fff;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#dff3ff 60%,#b4defa);color:#1d4f7a;display:grid;place-items:center;font:800 16px "Baloo Bhaijaan 2",sans-serif;box-shadow:0 4px 0 #2d86c4,0 6px 10px rgba(0,0,0,.15);cursor:pointer;padding:0}
+.ib svg{width:20px;height:20px}
+.ib:active{transform:translateY(3px);box-shadow:0 1px 0 #2d86c4}
+.ib.on{background:radial-gradient(circle at 35% 30%,#fff7c2,#ffd43b 60%,#f2a900);color:#6b3a00;box-shadow:0 4px 0 #c27c00}
+.ib:focus-visible,.box:focus-visible,.big:focus-visible,.lv:focus-visible{outline:3px solid #ffd43b;outline-offset:3px}
+#stage{flex:1;display:flex;align-items:flex-end;justify-content:center;margin-top:6px;min-height:0;padding:0 12px}
+#cv{display:block}
+#ground{background:
+ radial-gradient(circle at 12% 30%,#a8714a 0 3px,transparent 4px),radial-gradient(circle at 70% 60%,#a8714a 0 2px,transparent 3px),radial-gradient(circle at 40% 85%,#6e4225 0 3px,transparent 4px),radial-gradient(circle at 90% 20%,#6e4225 0 2px,transparent 3px),
+ linear-gradient(#8f5a35,#7a4a2b);background-size:120px 90px,90px 70px,110px 100px,80px 60px,100% 100%;
+ border-radius:28px 28px 0 0;padding:12px 12px calc(env(safe-area-inset-bottom) + 12px);box-shadow:0 -5px 0 #5fae3f,inset 0 6px 0 rgba(0,0,0,.12)}
+#slots{display:grid;grid-template-columns:repeat(var(--sc,5),minmax(0,1fr));gap:7px;padding:8px;border-radius:20px;background:rgba(40,20,8,.35);box-shadow:inset 0 3px 6px rgba(0,0,0,.25)}
+.slot{height:54px;border-radius:14px;border:2px dashed rgba(255,230,200,.5);position:relative;display:grid;place-items:center}
+.slot>svg{width:26px;height:26px;opacity:.3}
+.slot .box{position:absolute;inset:-2px;height:auto}
+.slot .bar{position:absolute;bottom:5px;right:8px;left:8px;height:6px;border-radius:3px;background:rgba(0,0,0,.3);overflow:hidden}
+.slot .bar i{display:block;height:100%;background:#fff;border-radius:3px}
+#hint{color:#ffe7cc;text-align:center;font-size:14px;min-height:22px;margin:4px 0}
+#queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;height:132px}
 .col{display:flex;flex-direction:column;gap:6px}
-.box{height:54px;border:0;border-radius:14px;color:#fff;font:800 24px/1 "Baloo Bhaijaan 2",sans-serif;-webkit-text-stroke:1px rgba(0,0,0,.45);text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:inset 0 -6px 0 rgba(0,0,0,.22),0 3px 0 rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0}
-.box svg{width:22px;height:22px;-webkit-text-stroke:0}
-.col .box:not(:first-child){height:36px;font-size:17px;opacity:.55;cursor:default;filter:saturate(.7)}
-.col .box:nth-child(3){height:26px;font-size:14px;opacity:.35}
+.box{--c:#888;position:relative;height:56px;border:2px solid color-mix(in srgb,var(--c) 55%,#000);border-radius:14px;overflow:hidden;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;
+ background:linear-gradient(color-mix(in srgb,var(--c) 62%,#fff) 0 26%,color-mix(in srgb,var(--c) 85%,#000) 26% 30%,var(--c) 30% 100%);
+ box-shadow:inset 0 -6px 0 color-mix(in srgb,var(--c) 72%,#000),0 4px 0 rgba(30,12,0,.45)}
+.box::before{content:"";position:absolute;inset:30% 0 0;background:repeating-linear-gradient(90deg,transparent 0 31%,rgba(0,0,0,.12) 31% 33%)}
+.box b{position:relative;background:rgba(255,255,255,.94);color:#2b2340;border-radius:10px;padding:0 9px;font:800 22px/1.25 "Baloo Bhaijaan 2",sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.box svg{position:relative;width:20px;height:20px}
+.col .box:not(:first-child){height:34px;cursor:default;filter:saturate(.6) brightness(.8)}
+.col .box:not(:first-child) b{font-size:15px;padding:0 6px}
+.col .box:nth-child(3){height:24px;opacity:.6}
+.col .box:nth-child(3) b{font-size:12px}
 .col .box:first-child:active{transform:translateY(3px)}
-.box.white{color:#13213a;-webkit-text-stroke:0;text-shadow:none}
-.empty{height:54px;border-radius:14px;background:rgba(0,0,0,.08)}
+.empty{height:56px;border-radius:14px;border:2px dashed rgba(255,230,200,.25)}
 .shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-#ov{position:fixed;inset:0;background:rgba(10,30,34,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+
+#ov{position:fixed;inset:0;background:rgba(20,30,60,.5);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
 #ov.show{display:flex}
-.panel{background:var(--card);color:var(--ink);border-radius:26px;padding:24px 22px;width:min(360px,100%);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.2)}
-.panel h2{margin:0 0 6px;font-size:36px;line-height:1.05}
-.panel p{margin:0 0 18px;font-size:17px}
-.panel svg{width:120px;height:90px}
-.big{display:block;width:100%;height:56px;border:0;border-radius:16px;background:var(--acc);color:#fff;font:800 22px "Baloo Bhaijaan 2",sans-serif;box-shadow:0 5px 0 #c73a52;margin-top:10px;cursor:pointer}
-.big.alt{background:var(--soft);color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.15)}
-#hint{color:#fff;text-align:center;font-size:14px;margin-top:6px;min-height:20px;opacity:.95}
-#map{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;background:linear-gradient(light-dark(#8fe3f2,#0a2430),var(--bg) 55%)}
+.panel{position:relative;background:linear-gradient(#fffdf6,#fff3dc);color:var(--ink);border:4px solid #fff;border-radius:30px;padding:26px 22px 22px;width:min(360px,100%);text-align:center;box-shadow:0 10px 0 #d9a35f,0 20px 40px rgba(0,0,0,.25)}
+.panel h2{margin:0 0 4px;font-size:38px;line-height:1.05;color:#e0416a}
+.panel p{margin:0 0 16px;font-size:17px}
+.panel>svg{width:130px;height:100px;margin-top:-6px}
+.big{display:block;width:100%;height:58px;border:0;border-radius:18px;background:linear-gradient(#ff7a98,var(--acc));color:#fff;font:800 22px "Baloo Bhaijaan 2",sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.2);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 5px 0 var(--acc2);margin-top:10px;cursor:pointer}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--acc2)}
+.big.alt{background:linear-gradient(#fff,#ffe9c9);color:var(--ink);text-shadow:none;box-shadow:0 5px 0 #d9a35f}
+
+#map{position:fixed;inset:0;z-index:4;background:#7b4a2b}
 #map.hide{display:none}
-#mapTop{padding:calc(env(safe-area-inset-top) + 12px) 16px 6px;text-align:center;color:#fff}
-#mapTop h2{margin:0;font-size:38px;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.18)}
-#mapTop p{margin:2px 0 0;font-size:16px;opacity:.95}
-#mapScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-#ladder{position:relative;max-width:520px;margin:0 auto;
-background-image:radial-gradient(circle at 15% 12%,rgba(255,255,255,.22) 0 34px,transparent 35px),radial-gradient(circle at 88% 37%,rgba(255,255,255,.16) 0 46px,transparent 47px),radial-gradient(circle at 10% 68%,rgba(255,255,255,.14) 0 28px,transparent 29px);background-size:100% 900px}
-#stairs{position:absolute;inset:0;width:100%;height:100%}
-.lv{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:4px solid #fff;font:800 24px/1 "Baloo Bhaijaan 2",sans-serif;color:#fff;background:#3ddc84;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 5px 0 rgba(0,0,0,.2);cursor:pointer;padding:0;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+#mapScroll{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#trail{position:relative;max-width:560px;margin:0 auto}
+#world{position:absolute;inset:0;width:100%;height:100%}
+#mapTop{position:absolute;top:0;right:0;left:0;z-index:2;pointer-events:none;display:flex;justify-content:center;padding-top:calc(env(safe-area-inset-top) + 10px)}
+#mapTop div{background:rgba(255,255,255,.9);border:3px solid #fff;border-radius:22px;padding:4px 20px 2px;text-align:center;box-shadow:0 5px 0 rgba(0,0,0,.15)}
+#mapTop h2{margin:0;font-size:26px;line-height:1.1;color:#e0416a}
+#mapTop p{margin:0;font-size:14px;color:#5a4a6a}
+#mapBot{position:absolute;bottom:0;right:0;left:0;z-index:2;padding:0 16px calc(env(safe-area-inset-bottom) + 14px);max-width:520px;margin:0 auto}
+.lv{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:4px solid #fff;font:800 24px/1 "Baloo Bhaijaan 2",sans-serif;color:#fff;cursor:pointer;padding:0;
+ background:radial-gradient(circle at 35% 30%,#8af59a,#2fb455 70%);text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:0 5px 0 #1d7a3a,0 8px 12px rgba(0,0,0,.25)}
 .lv:active{transform:translateY(3px)}
-.lv.cur{width:80px;height:80px;margin:-40px 0 0 -40px;background:#ffd23f;color:#13213a;font-size:32px;text-shadow:none;animation:pulse 1.4s ease-in-out infinite}
-.lv.lock{background:light-dark(#b9ebe6,#24545a);border-color:light-dark(#e3f8f6,#3d7076);color:light-dark(rgba(19,33,58,.45),rgba(255,255,255,.45));box-shadow:none;text-shadow:none;cursor:default;font-size:20px}
-.lv:focus-visible{outline:3px solid #13213a;outline-offset:3px}
-.lv.done::after{content:"";position:absolute;bottom:-6px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-9' stroke='%233ddc84' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
-.me{position:absolute;width:44px;height:44px;margin-left:-22px;pointer-events:none;animation:hop 1.4s ease-in-out infinite}
-.sign{position:absolute;transform:translate(-50%,-50%);background:#13213a;color:#fff;border-radius:10px;padding:2px 10px;font-size:14px;white-space:nowrap;pointer-events:none}
-#mapBot{width:100%;max-width:520px;margin:0 auto;padding:8px 16px calc(env(safe-area-inset-bottom) + 12px)}
-#mapBot .big{margin:0}
+.lv.cur{width:78px;height:78px;margin:-39px 0 0 -39px;font-size:32px;color:#6b3a00;text-shadow:0 2px 0 rgba(255,255,255,.5);background:radial-gradient(circle at 35% 30%,#fff3a0,#ffc61a 60%,#f59f00);box-shadow:0 6px 0 #b86e00,0 0 0 8px rgba(255,214,60,.35),0 10px 16px rgba(0,0,0,.3);animation:pulse 1.4s ease-in-out infinite}
+.lv.lock{background:radial-gradient(circle at 35% 30%,#f1f4f8,#b7c0cc 75%);color:#7d8796;text-shadow:none;box-shadow:0 5px 0 #8590a0;cursor:default;font-size:20px}
+.lv.done::after{content:"";position:absolute;top:-10px;left:50%;width:26px;height:26px;margin-left:-13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z' fill='%23ffd43b' stroke='%23c27c00' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.me{position:absolute;width:48px;height:48px;margin-left:-24px;pointer-events:none;animation:hop 1.2s ease-in-out infinite;filter:drop-shadow(0 4px 2px rgba(0,0,0,.25))}
+.sign{position:absolute;transform:translate(-50%,-100%);pointer-events:none;text-align:center}
+.sign span{display:block;background:linear-gradient(#d99a5e,#b26e35);border:3px solid #7a431c;border-radius:10px;color:#fff;font-size:15px;font-weight:800;padding:1px 12px 0;white-space:nowrap;text-shadow:0 1px 0 #6b3a17;box-shadow:0 3px 0 #5e3314}
+.sign i{display:block;width:8px;height:26px;margin:0 auto;background:#7a431c;border-radius:0 0 3px 3px}
 @keyframes pulse{50%{transform:scale(1.07)}}
-@keyframes hop{50%{transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){.shake,.lv.cur,.me{animation:none}}
+@keyframes hop{50%{transform:translateY(-7px)}}
+@keyframes march{to{stroke-dashoffset:-32}}
+.ants{animation:march 1s linear infinite}
+@media(prefers-reduced-motion:reduce){.shake,.lv.cur,.me,.ants{animation:none}}
 </style>
 </head>
 <body>
 <div id="app">
   <header>
-    <button class="ib" id="pause" aria-label="إيقاف مؤقت">II</button>
-    <h1 id="lvl">المرحلة 1</h1>
+    <button class="ib" id="pause" aria-label="إيقاف مؤقت"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="11.5" y="3" width="4.5" height="14" rx="1.5" fill="currentColor"/></svg></button>
+    <div class="badge"><span id="lvl">المرحلة 1</span></div>
     <button class="ib" id="spd" aria-label="سرعة مضاعفة">x2</button>
   </header>
   <div id="stage"><canvas id="cv" aria-label="لوحة اللعب"></canvas></div>
-  <div id="slots"></div>
-  <div id="hint">اضغط على صندوق لإطلاق الخنافس</div>
-  <div id="queue"></div>
+  <div id="ground">
+    <div id="slots"></div>
+    <div id="hint">اضغط على صندوق لإطلاق الخنافس</div>
+    <div id="queue"></div>
+  </div>
 </div>
 <section id="map" class="hide" aria-label="خريطة المراحل">
-  <div id="mapTop"><h2>وليمة الخنافس</h2><p id="mapInfo"></p></div>
-  <div id="mapScroll"><div id="ladder"><svg id="stairs" aria-hidden="true"></svg></div></div>
+  <div id="mapScroll"><div id="trail"><svg id="world" aria-hidden="true"></svg></div></div>
+  <div id="mapTop"><div><h2>وليمة الخنافس</h2><p id="mapInfo"></p></div></div>
   <div id="mapBot"><button class="big" id="playBtn">العب</button></div>
 </section>
 <div id="ov"><div class="panel" id="panel"></div></div>
 
 <script>
 {
-const PAL=['#ff4d5e','#ff9f1c','#ffd23f','#3ddc84','#2ec4f0','#4361ee','#9b5de5','#f15bb5','#8d5a3b','#ffffff','#2b2d42','#00b894'];
-const DARK=c=>{const n=parseInt(c.slice(1),16);const f=v=>Math.max(0,Math.round(v*.62));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+const PAL=['#ff4757','#ff9f1a','#ffd32a','#2ed573','#1fc8f5','#3b5bfd','#9c55f2','#ff5fb0','#a0612f','#ffffff','#2f3542','#00c2a0'];
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 let S={};let speed=1,paused=false,level=1;
@@ -117,13 +138,13 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 /* ---------- picture generators ---------- */
 function colors(k){return shuffle([0,1,2,3,4,5,6,7,8,11]).slice(0,k)}
 const GENS=[
- function quilt(N){const c=colors(ri(4,6)),b=ri(3,5);const m=[];for(let by=0;by<N;by+=b)for(let bx=0;bx<N;bx+=b)m.push(pick(c));const w=Math.ceil(N/b);return(x,y)=>(x%b==b-1&&y%b==b-1&&rnd()<.0)?10:m[Math.floor(y/b)*w+Math.floor(x/b)]},
+ function quilt(N){const c=colors(ri(4,6)),b=ri(3,5);const m=[];for(let by=0;by<N;by+=b)for(let bx=0;bx<N;bx+=b)m.push(pick(c));const w=Math.ceil(N/b);return(x,y)=>m[Math.floor(y/b)*w+Math.floor(x/b)]},
  function rings(N){const c=colors(ri(3,5)),w=ri(2,3),h=(N-1)/2;return(x,y)=>c[Math.floor(Math.max(Math.abs(x-h),Math.abs(y-h))/w)%c.length]},
  function stripes(N){const c=colors(ri(3,5)),w=ri(2,4);return(x,y)=>c[Math.floor((x+y)/w)%c.length]},
- function heart(N){const [bg,h,r]=colors(3);return(x,y)=>{const X=(x-(N-1)/2)/(N*.36),Y=-(y-N*.46)/(N*.36);const v=(X*X+Y*Y-1)**3-X*X*Y**3;return v<=0?h:(v<.08&&Y>-1.1?r:bg)}},
- function sun(N){const [bg,s,ray]=[4,2,1];const h=(N-1)/2;return(x,y)=>{const dx=x-h,dy=y-h,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<N*.24)return s;if(d<N*.46&&Math.cos(a*8)>.55)return ray;return y>N*.82?3:bg}},
- function mushroom(N){const h=(N-1)/2;return(x,y)=>{const dx=x-h,cy=N*.52;if(y<cy&&Math.hypot(dx/(N*.44),(y-cy)/(N*.42))<1){const sx=(x*7+y*3)%11;return(Math.hypot(dx%5-0,(y%5)-2)<1.3&&y>N*.18)?9:0}if(y>=cy&&y<N*.88&&Math.abs(dx)<N*.15)return 9;return y>=N*.88?3:4}},
- function waves(N){const c=colors(ri(3,5));return(x,y)=>c[Math.floor((y+Math.sin(x/N*Math.PI*2)*N*.12+N)/(N/c.length*1.0))%c.length]},
+ function heart(N){const [bg,h,r]=colors(3);return(x,y)=>{const X=(x-(N-1)/2)/(N*.36),Y=-(y-N*.46)/(N*.36);const a=X*X+Y*Y-1,v=a*a*a-X*X*Y*Y*Y;return v<=0?h:(v<.08&&Y>-1.1?r:bg)}},
+ function sun(N){const h=(N-1)/2;return(x,y)=>{const dx=x-h,dy=y-h,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<N*.24)return 2;if(d<N*.46&&Math.cos(a*8)>.55)return 1;return y>N*.82?3:4}},
+ function mushroom(N){const h=(N-1)/2;return(x,y)=>{const dx=x-h,cy=N*.52;if(y<cy&&Math.hypot(dx/(N*.44),(y-cy)/(N*.42))<1)return(Math.hypot(dx%5,(y%5)-2)<1.3&&y>N*.18)?9:0;if(y>=cy&&y<N*.88&&Math.abs(dx)<N*.15)return 9;return y>=N*.88?3:4}},
+ function waves(N){const c=colors(ri(3,5));return(x,y)=>c[Math.floor((y+Math.sin(x/N*Math.PI*2)*N*.12+N)/(N/c.length))%c.length]},
  function diamond(N){const c=colors(ri(3,4)),h=(N-1)/2,w=ri(2,3);return(x,y)=>c[Math.floor((Math.abs(x-h)+Math.abs(y-h))/w)%c.length]},
  function fish(N){const h=(N-1)/2;return(x,y)=>{const X=(x-N*.42)/(N*.32),Y=(y-h)/(N*.22);if(X*X+Y*Y<1){if(Math.hypot(x-N*.6,y-h*.85)<N*.05)return 10;return Math.floor(x/3)%2?1:2}if(x<N*.2&&x>N*.04&&Math.abs(y-h)<(N*.2-x)*1.1)return 1;return y>N*.85?11:4}}
 ];
@@ -135,7 +156,6 @@ function build(lv){
  const g=GENS[(lv-1)%GENS.length](N);
  const grid=new Int8Array(N*N);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++)grid[y*N+x]=g(x,y);
- // depth from edge (BFS) to order boxes outer-first
  const dep=new Int16Array(N*N).fill(-1),q=[];
  for(let i=0;i<N*N;i++){const x=i%N,y=i/N|0;if(!x||!y||x==N-1||y==N-1){dep[i]=0;q.push(i)}}
  for(let k=0;k<q.length;k++){const i=q[k],x=i%N,y=i/N|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const j=Y*N+X;if(dep[j]<0){dep[j]=dep[i]+1;q.push(j)}}}
@@ -144,25 +164,20 @@ function build(lv){
  for(const c in by){const cells=by[c].sort((a,b)=>dep[a]-dep[b]);let k=0;while(k<cells.length){let n=ri(lo,hi);if(cells.length-k-n<lo)n=cells.length-k;const part=cells.slice(k,k+n);chunks.push({c:+c,n,d:part.reduce((s,i)=>s+dep[i],0)/n+rnd()*N*.12});k+=n}}
  chunks.sort((a,b)=>a.d-b.d);
  const cols=[[],[],[],[]];chunks.forEach((ch,i)=>cols[i%4].push({c:ch.c,n:ch.n}));
- const sc=lv<3?5:5;
- S={lv,N,grid,cols,slots:Array(sc).fill(null),sc,res:new Uint8Array(N*N),bugs:[],crumbs:[],left:N*N,state:'play',extra:false,stuck:0};
+ S={lv,N,grid,cols,slots:Array(5).fill(null),sc:5,res:new Uint8Array(N*N),bugs:[],crumbs:[],left:N*N,state:'play',extra:false,stuck:0};
  $('lvl').textContent='المرحلة '+lv;
  renderUI();resize();
 }
 
 /* ---------- UI ---------- */
-const BUG='<svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="7" ry="8" fill="rgba(0,0,0,.35)"/><circle cx="12" cy="6" r="3.5" fill="rgba(0,0,0,.45)"/><path d="M12 7v15" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/></svg>';
-function boxHTML(b,i,front){return`<button class="box${b.c==9||b.c==2?' white':''}" style="background:${PAL[b.c]}" data-col="${i}" ${front?'':'tabindex="-1" aria-hidden="true"'}>${front?BUG:''}${b.n}</button>`}
+const BUG_ICON='<svg viewBox="0 0 24 24"><g stroke="#2f3542" stroke-width="1.6" stroke-linecap="round"><path d="M7 11l-4-2M7 15H2.5M7 19l-4 2M17 11l4-2M17 15h4.5M17 19l4 2M10 4L8 1.5M14 4l2-2.5"/></g><circle cx="12" cy="6.5" r="3.6" fill="#2f3542"/><ellipse cx="12" cy="15" rx="6" ry="7.5" fill="#fff" stroke="#2f3542" stroke-width="1.6"/><path d="M12 8v14" stroke="#2f3542" stroke-width="1.6"/><circle cx="9.3" cy="14" r="1.4" fill="#2f3542"/><circle cx="14.7" cy="17" r="1.4" fill="#2f3542"/></svg>';
+const box=(b,i,front)=>`<button class="box" style="--c:${PAL[b.c]}" data-col="${i}" ${front?`aria-label="صندوق ${b.n} خنفساء"`:'tabindex="-1" aria-hidden="true"'}><b>${b.n}</b>${front?BUG_ICON:''}</button>`;
 function renderUI(){
  $('slots').style.setProperty('--sc',S.sc);
- $('slots').innerHTML=S.slots.map(s=>`<div class="slot">${s?`<div class="box${s.c==9||s.c==2?' white':''}" style="background:${PAL[s.c]}">${s.left}</div><div class="bar"><i style="width:${s.left/s.n*100}%"></i></div>`:''}</div>`).join('');
- $('queue').innerHTML=S.cols.map((col,i)=>`<div class="col">${col.length?col.slice(0,3).map((b,k)=>boxHTML(b,i,k==0)).join(''):'<div class="empty"></div>'}</div>`).join('');
+ $('slots').innerHTML=S.slots.map(s=>`<div class="slot">${s?`<div class="box" style="--c:${PAL[s.c]}"><b>${s.left}</b></div><div class="bar"><i style="width:${s.left/s.n*100}%"></i></div>`:BUG_ICON}</div>`).join('');
+ $('queue').innerHTML=S.cols.map((col,i)=>`<div class="col">${col.length?col.slice(0,3).map((b,k)=>box(b,i,k==0)).join(''):'<div class="empty"></div>'}</div>`).join('');
 }
-let slotEls=[];
-function updSlots(){
- const els=$('slots').children;
- S.slots.forEach((s,i)=>{if(!s)return;const e=els[i];if(!e)return;const b=e.firstChild,bar=e.querySelector('i');if(b)b.textContent=s.left;if(bar)bar.style.width=(s.left/s.n*100)+'%'})
-}
+function updSlots(){const els=$('slots').children;S.slots.forEach((s,i)=>{if(!s||!els[i])return;const b=els[i].querySelector('b'),bar=els[i].querySelector('i');if(b)b.textContent=s.left;if(bar)bar.style.width=(s.left/s.n*100)+'%'})}
 $('queue').addEventListener('click',e=>{
  const b=e.target.closest('.box');if(!b||b.dataset.col==null||S.state!='play'||paused)return;
  const col=S.cols[+b.dataset.col];if(!col.length)return;
@@ -174,18 +189,21 @@ $('queue').addEventListener('click',e=>{
 function hint(t){$('hint').textContent=t}
 
 /* ---------- canvas ---------- */
-let W=0,H=0,cell=0,ox=0,oy=0,holeX=0,holeY=0,dpr=1;
+let W=0,H=0,cell=0,ox=0,oy=0,bw=0,holeX=0,holeY=0,dpr=1,cloth=null;
+const FRAME=14,HOLE=74;
 function resize(){
  if(!S.N)return;
- const st=$('stage');const aw=st.clientWidth,ah=st.clientHeight;
- const holeH=56;
- let w=Math.min(aw,ah-holeH*0+0);w=Math.min(w,(ah)/(1+holeH/ Math.max(aw,1)));
- w=Math.max(160,Math.min(aw,ah-holeH));
- W=w;H=w+holeH;dpr=Math.min(window.devicePixelRatio||1,3);
+ const st=$('stage');const aw=st.clientWidth-24,ah=st.clientHeight;
+ W=Math.max(180,Math.min(aw,ah-HOLE));H=W+HOLE;dpr=Math.min(devicePixelRatio||1,3);
  cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
- const pad=12;cell=(W-pad*2)/S.N;ox=pad;oy=pad;holeX=W/2;holeY=W+holeH/2-6;
+ bw=W-FRAME*2-8;cell=bw/S.N;ox=FRAME+4;oy=FRAME+4;holeX=W/2;holeY=W+HOLE*.52;
+ // picnic cloth revealed under eaten pixels
+ cloth=document.createElement('canvas');cloth.width=Math.ceil(bw*dpr);cloth.height=Math.ceil(bw*dpr);
+ const c=cloth.getContext('2d');c.scale(dpr,dpr);c.fillStyle='#fff6ea';c.fillRect(0,0,bw,bw);
+ const s=Math.max(10,bw/10);c.fillStyle='rgba(255,80,110,.28)';
+ for(let k=0;k<bw;k+=s*2){c.fillRect(k,0,s,bw);c.fillRect(0,k,bw,s)}
 }
-const ro=new ResizeObserver(resize);ro.observe($('stage'));
+const ro=new ResizeObserver(()=>{resize();if(!$('map').classList.contains('hide'))drawMap(true)});ro.observe($('stage'));
 
 function exposed(i){const N=S.N,x=i%N,y=i/N|0;if(!x||!y||x==N-1||y==N-1)return true;const g=S.grid;return g[i-1]<0||g[i+1]<0||g[i-N]<0||g[i+N]<0}
 function target(c){
@@ -206,7 +224,7 @@ function step(dt){
    const t=target(s.c);
    if(t>=0){S.res[t]=1;s.fly++;const x=t%S.N,y=t/S.N|0;
     S.bugs.push({si,c:s.c,t,x:holeX+(rnd()-.5)*20,y:holeY,tx:ox+(x+.5)*cell,ty:oy+(y+.5)*cell,ph:0,sp:260+rnd()*80,w:rnd()*6});
-    s.cool=.07;}
+    s.cool=.07}
    else s.cool=.15;
   }
  });
@@ -215,113 +233,190 @@ function step(dt){
   b.a=Math.atan2(dy,dx);b.w+=dt*30;
   if(d<=mv){b.x=tx;b.y=ty;
    if(!b.ph){b.ph=1;S.grid[b.t]=-1;S.res[b.t]=0;S.left--;const s=S.slots[b.si];s.left--;s.fly--;
-    for(let k=0;k<3;k++)S.crumbs.push({x:b.x,y:b.y,vx:(rnd()-.5)*90,vy:-rnd()*90,l:.5,c:b.c});
+    for(let k=0;k<4;k++)S.crumbs.push({x:b.x,y:b.y,vx:(rnd()-.5)*110,vy:-rnd()*110,l:.55,c:PAL[b.c],r:rnd()*6,s:2+rnd()*2.5});
     if(rnd()<.25)beep(880+rnd()*200,.02);
     if(s.left<=0){S.slots[b.si]=null;renderUI()}else uiT=1;
    }else b.dead=1;
   }else{b.x+=dx/d*mv;b.y+=dy/d*mv}
  }
  S.bugs=S.bugs.filter(b=>!b.dead);
- for(const c of S.crumbs){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=300*dt;c.l-=dt}
- S.crumbs=S.crumbs.filter(c=>c.l>0);
  if(S.left<=0&&!S.bugs.length){win();return}
- // stuck: all slots full, nothing flying, nothing can eat
  if(S.slots.every(s=>s)&&!S.bugs.length&&S.slots.every(s=>!canEat(s.c))){S.stuck+=dt;if(S.stuck>.6)lose()}else S.stuck=0;
 }
+function crumbsStep(dt){for(const c of S.crumbs){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=300*dt;c.l-=dt;c.r+=dt*8}S.crumbs=S.crumbs.filter(c=>c.l>0)}
+
+function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)}
 function draw(){
  const c=ctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
- const N=S.N,g=S.grid,dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!='light'||document.documentElement.dataset.theme=='dark';
- // board tray
- c.fillStyle=dark?'#22363b':'#f1fbfa';rr(c,ox-4,oy-4,cell*N+8,cell*N+8,10);c.fill();
- const gap=cell>9?1:.5;
- for(let i=0;i<N*N;i++){const v=g[i];if(v<0)continue;const x=ox+(i%N)*cell,y=oy+(i/N|0)*cell;
-  c.fillStyle=PAL[v];c.fillRect(x+gap/2,y+gap/2,cell-gap,cell-gap);
-  if(cell>7){c.fillStyle='rgba(255,255,255,.28)';c.fillRect(x+gap/2,y+gap/2,cell-gap,Math.max(1,cell*.18));c.fillStyle='rgba(0,0,0,.14)';c.fillRect(x+gap/2,y+cell-gap/2-Math.max(1,cell*.16),cell-gap,Math.max(1,cell*.16))}
+ if(!S.N)return;
+ const N=S.N,g=S.grid;
+ // anthill mound
+ const mg=c.createRadialGradient(holeX,holeY-10,4,holeX,holeY,W*.3);mg.addColorStop(0,'#c58a55');mg.addColorStop(1,'#8f5a32');
+ c.fillStyle='rgba(0,0,0,.18)';c.beginPath();c.ellipse(holeX,holeY+18,W*.3,16,0,0,7);c.fill();
+ c.fillStyle=mg;c.beginPath();c.ellipse(holeX,holeY+6,W*.28,30,0,Math.PI,0);c.ellipse(holeX,holeY+6,W*.28,14,0,0,Math.PI);c.fill();
+ c.fillStyle='#6e4225';for(let k=0;k<14;k++){const a=k*2.4,r=(k%5+2)/7;c.beginPath();c.arc(holeX+Math.cos(a)*W*.24*r,holeY+Math.sin(a)*12*r-4,1.8,0,7);c.fill()}
+ c.fillStyle='#3a2212';c.beginPath();c.ellipse(holeX,holeY,30,11,0,0,7);c.fill();
+ c.fillStyle='#1b0f07';c.beginPath();c.ellipse(holeX,holeY+2,22,7,0,0,7);c.fill();
+ // wooden frame
+ c.fillStyle='rgba(0,0,0,.22)';rr(c,4,10,W-8,W-4,22);c.fill();
+ const wg=c.createLinearGradient(0,0,0,W);wg.addColorStop(0,'#dc9a5a');wg.addColorStop(1,'#a9652f');
+ c.fillStyle=wg;rr(c,0,0,W,W,22);c.fill();
+ c.strokeStyle='#7a431c';c.lineWidth=3;rr(c,1.5,1.5,W-3,W-3,21);c.stroke();
+ c.strokeStyle='rgba(122,67,28,.35)';c.lineWidth=1.5;
+ for(let k=0;k<5;k++){const y=4+k*2.6;c.beginPath();c.moveTo(20,y);c.quadraticCurveTo(W/2,y+3,W-20,y);c.stroke();c.beginPath();c.moveTo(20,W-y);c.quadraticCurveTo(W/2,W-y-3,W-20,W-y);c.stroke()}
+ c.fillStyle='#e9b27a';for(const[x,y]of[[9,9],[W-9,9],[9,W-9],[W-9,W-9]]){c.beginPath();c.arc(x,y,3.5,0,7);c.fill()}
+ c.fillStyle='#6b3a17';rr(c,ox-4,oy-4,bw+8,bw+8,8);c.fill();
+ c.drawImage(cloth,ox,oy,bw,bw);
+ // pixels as glossy blocks
+ const gap=cell>9?1.2:.6,hl=Math.max(1,cell*.2),sh=Math.max(1,cell*.18);
+ for(let i=0;i<N*N;i++){const v=g[i];if(v<0)continue;const x=ox+(i%N)*cell+gap/2,y=oy+(i/N|0)*cell+gap/2,s=cell-gap;
+  c.fillStyle=PAL[v];c.fillRect(x,y,s,s);
+  if(cell>6){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x,y,s,hl);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x,y+s-sh,s,sh);
+   if(cell>12){c.fillStyle='rgba(255,255,255,.55)';c.fillRect(x+s*.18,y+s*.3,s*.16,s*.16)}}
  }
- // hole
- c.fillStyle='#6b4430';c.beginPath();c.ellipse(holeX,holeY+3,34,13,0,0,7);c.fill();
- c.fillStyle='#2a1810';c.beginPath();c.ellipse(holeX,holeY,30,11,0,0,7);c.fill();
- for(const k of S.crumbs){c.globalAlpha=Math.max(0,k.l*2);c.fillStyle=PAL[k.c];c.fillRect(k.x-2,k.y-2,4,4)}c.globalAlpha=1;
- const sz=Math.max(5,Math.min(9,cell*.55));
+ c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=2;c.strokeRect(ox-1,oy-1,bw+2,bw+2);
+ for(const k of S.crumbs){c.save();c.globalAlpha=Math.max(0,Math.min(1,k.l*2));c.translate(k.x,k.y);c.rotate(k.r);c.fillStyle=k.c;c.fillRect(-k.s,-k.s,k.s*2,k.s*2);c.restore()}
+ const sz=Math.max(5.5,Math.min(10,cell*.6));
  for(const b of S.bugs)bug(c,b.x,b.y,b.a,sz,PAL[b.c],b.w);
 }
-function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
 function bug(c,x,y,a,s,col,w){
  c.save();c.translate(x,y);c.rotate(a+Math.PI/2);
- c.strokeStyle='#2b2d42';c.lineWidth=Math.max(1,s*.18);const l=Math.sin(w)*s*.25;
- c.beginPath();for(const k of[-1,0,1]){c.moveTo(-s*.5,k*s*.4);c.lineTo(-s*1.05,k*s*.4+l*(k?1:-1));c.moveTo(s*.5,k*s*.4);c.lineTo(s*1.05,k*s*.4-l*(k?1:-1))}c.stroke();
- c.fillStyle='#2b2d42';c.beginPath();c.arc(0,-s*.85,s*.42,0,7);c.fill();
- c.fillStyle=col;c.beginPath();c.ellipse(0,s*.1,s*.62,s*.8,0,0,7);c.fill();c.stroke();
- c.beginPath();c.moveTo(0,-s*.7);c.lineTo(0,s*.9);c.stroke();
- c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(-s*.25,-s*.1,s*.14,0,7);c.fill();
+ const ink='#2f3542';c.strokeStyle=ink;c.lineWidth=Math.max(1,s*.17);c.lineCap='round';const l=Math.sin(w)*s*.28;
+ c.beginPath();for(const k of[-1,0,1]){c.moveTo(-s*.5,k*s*.42);c.lineTo(-s*1.08,k*s*.42+l*(k?1:-1));c.moveTo(s*.5,k*s*.42);c.lineTo(s*1.08,k*s*.42-l*(k?1:-1))}
+ c.moveTo(-s*.2,-s*1.1);c.lineTo(-s*.45,-s*1.5);c.moveTo(s*.2,-s*1.1);c.lineTo(s*.45,-s*1.5);c.stroke();
+ c.fillStyle=ink;c.beginPath();c.arc(0,-s*.9,s*.42,0,7);c.fill();
+ c.fillStyle=col;c.beginPath();c.ellipse(0,s*.1,s*.66,s*.84,0,0,7);c.fill();c.stroke();
+ c.beginPath();c.moveTo(0,-s*.72);c.lineTo(0,s*.94);c.stroke();
+ if(s>6){c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.arc(-s*.3,s*.25,s*.13,0,7);c.arc(s*.3,s*.05,s*.13,0,7);c.fill()}
+ c.fillStyle='rgba(255,255,255,.75)';c.beginPath();c.ellipse(-s*.3,-s*.25,s*.12,s*.2,-.4,0,7);c.fill();
  c.restore();
 }
 function loop(now){
  let dt=Math.min(.05,(now-last)/1000);last=now;
  if(!paused&&S.state=='play'){dt*=speed;const n=speed>1?2:1;for(let k=0;k<n;k++)step(dt/n)}
+ if(S.crumbs)crumbsStep(Math.min(.05,dt));
  if(uiT){updSlots();uiT=0}
- draw();requestAnimationFrame(loop);
+ if($('map').classList.contains('hide'))draw();
+ requestAnimationFrame(loop);
 }
 
 /* ---------- overlays ---------- */
-const ART_WIN='<svg viewBox="0 0 120 90"><circle cx="60" cy="50" r="30" fill="#ffd23f"/><path d="M46 50l10 10 20-22" stroke="#13213a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20" r="5" fill="#ff5d73"/><circle cx="100" cy="16" r="4" fill="#2ec4f0"/><circle cx="104" cy="70" r="5" fill="#3ddc84"/><circle cx="14" cy="72" r="4" fill="#9b5de5"/></svg>';
-const ART_LOSE='<svg viewBox="0 0 120 90"><ellipse cx="60" cy="56" rx="26" ry="30" fill="#ff5d73" stroke="#2b2d42" stroke-width="4"/><circle cx="60" cy="24" r="13" fill="#2b2d42"/><circle cx="54" cy="22" r="3" fill="#fff"/><circle cx="66" cy="22" r="3" fill="#fff"/><path d="M60 38v46" stroke="#2b2d42" stroke-width="4"/></svg>';
+const ART_WIN='<svg viewBox="0 0 130 100"><path d="M65 8l9 19 21 3-15 15 4 21-19-10-19 10 4-21-15-15 21-3z" fill="#ffd43b" stroke="#e08e00" stroke-width="4" stroke-linejoin="round"/><g fill="#ff4f79"><rect x="12" y="20" width="8" height="8" rx="2" transform="rotate(20 16 24)"/><rect x="108" y="58" width="8" height="8" rx="2"/></g><circle cx="110" cy="18" r="5" fill="#1fc8f5"/><circle cx="18" cy="70" r="5" fill="#2ed573"/><circle cx="96" cy="86" r="4" fill="#9c55f2"/></svg>';
+const ART_LOSE='<svg viewBox="0 0 130 100"><g stroke="#2f3542" stroke-width="4" stroke-linecap="round"><path d="M44 50l-14-6M44 64H28M44 78l-14 6M86 50l14-6M86 64h16M86 78l14 6M58 22l-6-10M72 22l6-10"/></g><circle cx="65" cy="30" r="12" fill="#2f3542"/><ellipse cx="65" cy="64" rx="24" ry="30" fill="#ff4757" stroke="#2f3542" stroke-width="4"/><path d="M65 36v56" stroke="#2f3542" stroke-width="4"/><circle cx="55" cy="58" r="5" fill="#2f3542"/><circle cx="76" cy="72" r="5" fill="#2f3542"/><path d="M60 26l-3 3m3 0l-3-3M73 26l-3 3m3 0l-3-3" stroke="#fff" stroke-width="2"/></svg>';
 function show(html){$('panel').innerHTML=html;$('ov').classList.add('show')}
 function hide(){$('ov').classList.remove('show')}
+function confetti(){for(let k=0;k<90;k++)S.crumbs.push({x:W/2+(rnd()-.5)*W*.5,y:W*.45,vx:(rnd()-.5)*420,vy:-160-rnd()*320,l:1.3+rnd()*.6,c:PAL[k%8],r:rnd()*6,s:2.5+rnd()*3})}
 function win(){S.state='win';level=Math.max(level,S.lv+1);try{localStorage.setItem('bf-level',level)}catch(e){}
- beep(660,.1);setTimeout(()=>beep(990,.15),120);
- show(`${ART_WIN}<h2>أحسنت!</h2><p>الخنافس أكلت الصورة كاملة في المرحلة ${S.lv}</p><button class="big" id="next">المرحلة التالية</button><button class="big alt" id="tomap">الخريطة</button>`);
- const nx=S.lv+1;$('next').onclick=()=>{hide();build(nx)};$('tomap').onclick=openMap}
+ confetti();beep(660,.1);setTimeout(()=>beep(990,.15),120);setTimeout(()=>beep(1320,.2),260);
+ const nx=S.lv+1;
+ setTimeout(()=>{show(`${ART_WIN}<h2>أحسنت!</h2><p>الخنافس أكلت الصورة كاملة في المرحلة ${S.lv}</p><button class="big" id="next">المرحلة التالية</button><button class="big alt" id="tomap">الخريطة</button>`);
+ $('next').onclick=()=>{hide();build(nx)};$('tomap').onclick=openMap},900)}
 function lose(){S.state='lose';beep(200,.25);
  show(`${ART_LOSE}<h2>علقت الخنافس!</h2><p>كل الخانات ممتلئة ولا يوجد لون مكشوف تأكله.</p>${S.extra?'':'<button class="big" id="more">أضف خانة إضافية</button>'}<button class="big alt" id="retry">أعد المرحلة</button><button class="big alt" id="tomap">الخريطة</button>`);
- $('tomap').onclick=openMap;
  if(!S.extra)$('more').onclick=()=>{S.extra=true;S.sc++;S.slots.push(null);S.state='play';S.stuck=0;hide();renderUI()};
- $('retry').onclick=()=>{hide();build(S.lv)}}
+ $('retry').onclick=()=>{hide();build(S.lv)};$('tomap').onclick=openMap}
 $('pause').onclick=()=>{if(S.state!='play')return;paused=true;
  show(`<h2>إيقاف مؤقت</h2><p>المرحلة ${S.lv}</p><button class="big" id="res">متابعة</button><button class="big alt" id="rst">إعادة المرحلة</button><button class="big alt" id="home">الخريطة</button>`);
- $('res').onclick=()=>{paused=false;hide()};$('rst').onclick=()=>{paused=false;hide();build(S.lv)};
- $('home').onclick=openMap};
+ $('res').onclick=()=>{paused=false;hide()};$('rst').onclick=()=>{paused=false;hide();build(S.lv)};$('home').onclick=openMap};
 $('spd').onclick=()=>{speed=speed>1?1:2;$('spd').classList.toggle('on',speed>1)};
 
 /* ---------- sound ---------- */
 let ac=null;
 function beep(f,d){try{ac??=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
-/* ---------- level map (staircase) ---------- */
-const ME='<svg class="me" viewBox="0 0 44 44"><g stroke="#2b2d42" stroke-width="2.5" stroke-linecap="round"><path d="M12 20l-7-3M12 27H4M12 34l-7 3M32 20l7-3M32 27h8M32 34l7 3"/></g><circle cx="22" cy="11" r="7" fill="#2b2d42"/><ellipse cx="22" cy="27" rx="11" ry="14" fill="#ff5d73" stroke="#2b2d42" stroke-width="2.5"/><path d="M22 14v27" stroke="#2b2d42" stroke-width="2.5"/><circle cx="17" cy="23" r="2.5" fill="#fff" opacity=".7"/></svg>';
-const XS=[.5,.72,.84,.72,.5,.28,.16,.28],STEP=104;
+/* ---------- level map: a winding trail through worlds ---------- */
+const BIOMES=[
+ {n:'التربة',pat:'soil',edge:'#5e341a'},
+ {n:'الغابة',pat:'grass',edge:'#2f8a35'},
+ {n:'المطبخ',pat:'tile',edge:'#8fb6d4'},
+ {n:'الشاطئ',pat:'sand',edge:'#d6a952'}];
+const ME='<svg class="me" viewBox="0 0 24 24">'+BUG_ICON.slice(BUG_ICON.indexOf('>')+1,-6).replace('fill="#fff"','fill="#ff4757"')+'</svg>';
+const STEP=112,SKY=360,BOT=120;
 let mapTotal=0,mapH=0,mapW=0;
-const mpos=i=>({x:Math.round(mapW*XS[(i-1)%XS.length]),y:mapH-90-(i-1)*STEP});
-function drawMap(){
- const wrap=$('ladder');mapTotal=Math.max(30,level+15);mapH=mapTotal*STEP+120;wrap.style.height=mapH+'px';mapW=wrap.clientWidth||360;
- let done='',lock='';
- for(let i=1;i<mapTotal;i++){const a=mpos(i),b=mpos(i+1);let d=`M${a.x} ${a.y}`;
-  for(let k=1;k<=3;k++)d+=`V${Math.round(a.y+(b.y-a.y)*k/3)}H${Math.round(a.x+(b.x-a.x)*k/3)}`;
-  if(i<level)done+=d;else lock+=d}
- const sv=$('stairs');sv.setAttribute('viewBox',`0 0 ${mapW} ${mapH}`);
- sv.innerHTML=`<path d="${lock}" stroke="rgba(255,255,255,.5)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="1 15"/>`+
-  `<path d="${done}" stroke="rgba(0,0,0,.14)" stroke-width="14" fill="none" stroke-linejoin="round" transform="translate(0 5)"/>`+
-  `<path d="${done}" stroke="#fff" stroke-width="14" fill="none" stroke-linejoin="round"/>`;
+const mpos=i=>({x:Math.round(mapW*(.5+.3*Math.sin(i*.95))),y:mapH-BOT-(i-1)*STEP});
+function mrand(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+const DECOR={
+ soil:(x,y,r)=>{const t=r();
+  if(t<.35){const w=10+r()*12;return`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.65}" fill="#a3917f"/><ellipse cx="${x-w*.25}" cy="${y-w*.2}" rx="${w*.45}" ry="${w*.25}" fill="#c9b9a7"/>`}
+  if(t<.6){const w=26+r()*16;return`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.55}" fill="#4f2b15"/><ellipse cx="${x-6}" cy="${y+3}" rx="5" ry="3.4" fill="#fff6e8"/><ellipse cx="${x+5}" cy="${y+4}" rx="5" ry="3.4" fill="#fff6e8"/><ellipse cx="${x}" cy="${y-2}" rx="5" ry="3.4" fill="#fff"/>`}
+  if(t<.8)return`<path d="M${x} ${y-30}c-10 12 12 18 0 32s8 18 4 30" stroke="#5a3218" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  return`<rect x="${x-3}" y="${y-2}" width="6" height="12" rx="2" fill="#fff1dc"/><path d="M${x-12} ${y}a12 10 0 0 1 24 0z" fill="#ff4757"/><circle cx="${x-4}" cy="${y-5}" r="2" fill="#fff"/><circle cx="${x+5}" cy="${y-3}" r="1.6" fill="#fff"/>`},
+ grass:(x,y,r)=>{const t=r();
+  if(t<.45){const s=.8+r()*.6;return`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="30" rx="26" ry="7" fill="rgba(0,0,0,.15)"/><rect x="-5" y="2" width="10" height="28" rx="3" fill="#8a5a33"/><circle cx="-14" cy="-4" r="17" fill="#23802f"/><circle cx="14" cy="-4" r="17" fill="#23802f"/><circle cx="0" cy="-18" r="20" fill="#2f9a3c"/><circle cx="-6" cy="-24" r="8" fill="#4cbd55"/></g>`}
+  if(t<.7)return`<circle cx="${x-10}" cy="${y}" r="11" fill="#2f9a3c"/><circle cx="${x+10}" cy="${y}" r="11" fill="#2f9a3c"/><circle cx="${x}" cy="${y-7}" r="12" fill="#3fae49"/><circle cx="${x+4}" cy="${y-9}" r="3" fill="#ff4757"/>`;
+  const c=['#fff','#ffd32a','#ff5fb0','#9c55f2'][Math.floor(r()*4)];
+  return[0,1,2,3,4].map(k=>`<circle cx="${(x+Math.cos(k*1.256)*5).toFixed(1)}" cy="${(y+Math.sin(k*1.256)*5).toFixed(1)}" r="4" fill="${c}"/>`).join('')+`<circle cx="${x}" cy="${y}" r="3" fill="#ffb400"/>`},
+ tile:(x,y,r)=>{const t=r();
+  if(t<.35){const s=9+r()*5;return`<rect x="${x-s}" y="${y-s}" width="${s*2}" height="${s*2}" rx="3" fill="#fff" stroke="#d5e3ee" stroke-width="2"/><rect x="${x-s+3}" y="${y-s+3}" width="${s*.8}" height="${s*.5}" fill="#eef5fa"/>`}
+  if(t<.7){const s=16+r()*8;return`<circle cx="${x}" cy="${y+3}" r="${s}" fill="rgba(0,0,0,.1)"/><circle cx="${x}" cy="${y}" r="${s}" fill="#d9964f"/><circle cx="${x}" cy="${y}" r="${s-3}" fill="#e7ab66"/>`+[[-.4,-.3],[.3,-.4],[.1,.3],[-.3,.4],[.45,.2]].map(([a,b])=>`<circle cx="${x+a*s}" cy="${y+b*s}" r="2.6" fill="#5c3315"/>`).join('')}
+  const c=['#ff4757','#1fc8f5','#ffd32a','#2ed573'][Math.floor(r()*4)];
+  return`<path d="M${x-20} ${y}l6-6v12zM${x+20} ${y}l-6-6v12z" fill="${c}"/><ellipse cx="${x}" cy="${y}" rx="12" ry="9" fill="${c}"/><path d="M${x-6} ${y-5}q6 5 0 10M${x+2} ${y-6}q6 6 0 12" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>`},
+ sand:(x,y,r)=>{const t=r();
+  if(t<.35){return`<path d="M${x} ${y+10}l-13-16a17 17 0 0 1 26 0z" fill="#ffa69e" stroke="#e0736a" stroke-width="2" stroke-linejoin="round"/><path d="M${x} ${y+10}l-6-17M${x} ${y+10}v-19M${x} ${y+10}l6-17" stroke="#e0736a" stroke-width="1.6"/>`}
+  if(t<.7){const p=[];for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,R=k%2?6:15;p.push((x+Math.cos(a)*R).toFixed(1)+' '+(y+Math.sin(a)*R).toFixed(1))}return`<path d="M${p.join('L')}z" fill="#ff8a4c" stroke="#e0602a" stroke-width="2" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="2" fill="#ffd0a8"/>`}
+  return`<ellipse cx="${x}" cy="${y}" rx="${7+r()*6}" ry="5" fill="#c9b08a"/><ellipse cx="${x+14}" cy="${y+6}" rx="4" ry="3" fill="#b89c74"/>`}
+};
+function drawMap(keep){
+ const wrap=$('trail'),sc=$('mapScroll');const fromBot=sc.scrollHeight-sc.scrollTop;
+ mapTotal=Math.max(30,Math.ceil((level+12)/10)*10);mapH=SKY+mapTotal*STEP+BOT-STEP/2;wrap.style.height=mapH+'px';mapW=wrap.clientWidth||360;
+ const P=[];for(let i=0;i<=mapTotal+1;i++)P.push(mpos(Math.max(1,i)));
+ P[0]={x:mapW*.5,y:mapH+40};P[mapTotal+1]={x:mapW*.5,y:mpos(mapTotal).y-STEP*1.2};
+ // trail segments (Catmull-Rom → Bézier)
+ const seg=i=>{const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+  return`M${p1.x} ${p1.y}C${(p1.x+(p2.x-p0.x)/6).toFixed(1)} ${(p1.y+(p2.y-p0.y)/6).toFixed(1)} ${(p2.x-(p3.x-p1.x)/6).toFixed(1)} ${(p2.y-(p3.y-p1.y)/6).toFixed(1)} ${p2.x} ${p2.y}`};
+ let all='',done='';for(let i=0;i<=mapTotal;i++){const d=seg(i);all+=d;if(i<level)done+=d}
+ // world bands
+ const bands=mapTotal/10;let svg=`<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3aa8f5"/><stop offset="1" stop-color="#bfeaff"/></linearGradient>
+<pattern id="soil" width="70" height="70" patternUnits="userSpaceOnUse"><rect width="70" height="70" fill="#7b4a2b"/><circle cx="10" cy="12" r="2.4" fill="#68391f"/><circle cx="44" cy="30" r="3" fill="#8e5a36"/><circle cx="26" cy="56" r="1.8" fill="#5e331b"/><circle cx="60" cy="8" r="1.6" fill="#9a6640"/><circle cx="58" cy="58" r="2.2" fill="#68391f"/></pattern>
+<pattern id="grass" width="48" height="40" patternUnits="userSpaceOnUse"><rect width="48" height="40" fill="#5cbf4f"/><path d="M6 22l2-7 2 7M28 10l2-7 2 7M38 34l2-6 2 6M16 38l2-6 2 6" stroke="#49a83f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M20 18l2-6 2 6" stroke="#79d46a" stroke-width="2" fill="none" stroke-linecap="round"/></pattern>
+<pattern id="tile" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#eaf5fc"/><rect width="32" height="32" fill="#cde6f6"/><rect x="32" y="32" width="32" height="32" fill="#cde6f6"/><path d="M0 0H64M0 32H64M0 0V64M32 0V64" stroke="#a9cde6" stroke-width="2"/></pattern>
+<pattern id="sand" width="56" height="56" patternUnits="userSpaceOnUse"><rect width="56" height="56" fill="#f5d98f"/><circle cx="8" cy="10" r="1.6" fill="#e2bd6c"/><circle cx="36" cy="22" r="1.4" fill="#fff0c4"/><circle cx="22" cy="44" r="1.8" fill="#e2bd6c"/><circle cx="48" cy="48" r="1.3" fill="#fff0c4"/></pattern>
+</defs><rect width="${mapW}" height="${mapH}" fill="url(#sky)"/>`;
+ // sky decor
+ const sr=mrand(77);
+ svg+=`<g transform="translate(${mapW*.8} 120)"><circle r="56" fill="#ffe066" opacity=".35"/><circle r="38" fill="#ffd43b"/><circle r="30" fill="#ffe680"/></g>`;
+ for(let k=0;k<7;k++){const x=sr()*mapW,y=60+sr()*(SKY+STEP*2),s=.6+sr()*.8;svg+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(${s.toFixed(2)})" fill="#fff" opacity=".95"><ellipse cx="0" cy="0" rx="46" ry="18"/><circle cx="-16" cy="-10" r="18"/><circle cx="12" cy="-16" r="22"/></g>`}
+ for(let k=0;k<4;k++){const x=sr()*mapW,y=80+sr()*SKY;svg+=`<path d="M${x-10} ${y}q5-6 10 0q5-6 10 0" stroke="#2f3542" stroke-width="2.5" fill="none" stroke-linecap="round"/>`}
+ // bands from top to bottom so lower waves overlap upper ones
+ const pts=[];for(let i=1;i<=mapTotal;i++){pts.push(P[i]);pts.push({x:(P[i].x+P[i+1].x)/2,y:(P[i].y+P[i+1].y)/2})}
+ const signs=[];
+ for(let k=bands-1;k>=0;k--){
+  const B=BIOMES[k%BIOMES.length],yTop=mpos(10*k+10).y-STEP*.55,yBot=k?mpos(10*k+1).y+STEP*.5+30:mapH;
+  let d=`M0 ${yBot}V${yTop}`;for(let x=0;x<=mapW+20;x+=20)d+=`L${x} ${(yTop+Math.sin(x/mapW*Math.PI*4+k)*9).toFixed(1)}`;d+=`V${yBot}Z`;
+  svg+=`<path d="${d}" fill="url(#${B.pat})" stroke="${B.edge}" stroke-width="5"/>`;
+  const r=mrand(1000+k*97);let placed=0;
+  for(let t=0;t<120&&placed<16;t++){const x=r()*mapW,y=yTop+30+r()*(yBot-yTop-60);
+   if(pts.some(p=>Math.hypot(p.x-x,p.y-y)<62))continue;placed++;svg+=DECOR[B.pat](Math.round(x),Math.round(y),r)}
+  const p1=mpos(10*k+1);signs.push({x:p1.x<mapW/2?Math.min(mapW-60,p1.x+110):Math.max(60,p1.x-110),y:p1.y+10,n:B.n});
+ }
+ // the trail
+ svg+=`<path d="${all}" stroke="rgba(0,0,0,.18)" stroke-width="40" fill="none" stroke-linecap="round" transform="translate(0 6)"/>
+<path d="${all}" stroke="#a8743f" stroke-width="40" fill="none" stroke-linecap="round"/>
+<path d="${all}" stroke="#e9c48a" stroke-width="30" fill="none" stroke-linecap="round"/>
+<path d="${all}" stroke="#d6a866" stroke-width="3" fill="none" stroke-dasharray="3 22" stroke-linecap="round"/>
+<path d="${done}" stroke="#ffe9a8" stroke-width="16" fill="none" stroke-linecap="round" opacity=".9"/>
+<path class="ants" d="${done}" stroke="#2f3542" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="0.1 16"/>`;
+ const sv=$('world');sv.setAttribute('viewBox',`0 0 ${mapW} ${mapH}`);sv.innerHTML=svg;
  wrap.querySelectorAll('.lv,.me,.sign').forEach(e=>e.remove());
- let h='';
+ let h=signs.map(s=>`<div class="sign" style="left:${s.x}px;top:${s.y}px"><span>${s.n}</span><i></i></div>`).join('');
  for(let i=1;i<=mapTotal;i++){const p=mpos(i),c=i<level?'done':i==level?'cur':'lock';
-  h+=`<button class="lv ${c}" style="left:${p.x}px;top:${p.y}px" data-lv="${i}" ${i>level?'disabled aria-label="المرحلة '+i+' مقفلة"':'aria-label="المرحلة '+i+'"'}>${i}</button>`;
-  if(i%10==0)h+=`<div class="sign" style="left:${p.x<mapW/2?p.x+70:p.x-70}px;top:${p.y}px">المرحلة ${i}</div>`}
- const cp=mpos(level);h+=ME.replace('class="me"',`class="me" style="left:${cp.x}px;top:${cp.y-92}px"`);
+  h+=`<button class="lv ${c}" style="left:${p.x}px;top:${p.y}px" data-lv="${i}" ${i>level?'disabled aria-label="المرحلة '+i+' مقفلة"':'aria-label="المرحلة '+i+'"'}>${i}</button>`}
+ const cp=mpos(level);h+=ME.replace('class="me"',`class="me" style="left:${cp.x}px;top:${cp.y-96}px"`);
  wrap.insertAdjacentHTML('beforeend',h);
- $('mapInfo').textContent=level>1?`أنهيت ${level-1} ${level-1==1?'مرحلة':'مراحل'}`:'اصعد السلم مرحلة مرحلة';
+ $('mapInfo').textContent=level>1?`أنهيت ${level-1} ${level-1==1?'مرحلة':level-1<11?'مراحل':'مرحلة'}`:'اتبع الطريق مرحلة مرحلة';
  $('playBtn').textContent='العب المرحلة '+level;
+ if(keep)sc.scrollTop=sc.scrollHeight-fromBot;
 }
 function openMap(){if(S)S.state='map';paused=false;hide();$('map').classList.remove('hide');drawMap();
  const sc=$('mapScroll');sc.scrollTop=mpos(level).y-sc.clientHeight*.6}
 function play(n){$('map').classList.add('hide');build(n)}
-$('ladder').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)play(+b.dataset.lv)});
+$('trail').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)play(+b.dataset.lv)});
 $('playBtn').onclick=()=>play(level);
-addEventListener('resize',()=>{if(!$('map').classList.contains('hide')){const sc=$('mapScroll'),r=sc.scrollTop;drawMap();sc.scrollTop=r}});
 
 let firstVisit=true;try{firstVisit=!localStorage.getItem('bf-level')}catch(e){}
 build(level);openMap();
-if(firstVisit){show(`${ART_WIN.replace('#ffd23f','#2ec4f0')}<h2>وليمة الخنافس</h2><p>أطلق صناديق الخنافس الملونة. كل خنفساء تأكل بكسلات لونها المكشوفة من الأطراف. لديك 5 خانات فقط، فاختر الترتيب بذكاء!</p><button class="big" id="go">يلا</button>`);$('go').onclick=hide}
+if(firstVisit){show(`${ART_LOSE.replace('#ff4757','#ffd32a').replace(/<path d="M60 26[^>]*>/,'')}<h2>وليمة الخنافس</h2><p>أطلق صناديق الخنافس الملونة. كل خنفساء تأكل بكسلات لونها المكشوفة من الأطراف. لديك 5 خانات فقط، فاختر الترتيب بذكاء!</p><button class="big" id="go">يلا نبدأ</button>`);$('go').onclick=hide}
 requestAnimationFrame(loop);
 }
 </script>
