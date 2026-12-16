@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="وليمة الخنافس">
+<title>وليمة الخنافس</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2ec4b6">
+<meta name="claude:search" content="لعبة ألغاز للجوال: صورة من مربعات بكسل ملونة، وتطلق صناديق خنافس ملونة لتأكل البكسلات من لونها من الأطراف إلى الداخل حتى تختفي الصورة. خمس خانات فقط للصناديق، فاختر الترتيب بذكاء. A pixel-eating color sorting puzzle game for iPhone with bugs, queues and levels.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#2ec4b6,#0d3b40);--bg2:light-dark(#25a99d,#0a2f33);--card:light-dark(#ffffff,#16262b);--ink:light-dark(#13213a,#eef6f5);--soft:light-dark(#e7f7f5,#1e3439);--acc:#ff5d73;--hole:#3b2417}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Baloo Bhaijaan 2",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+background-image:radial-gradient(circle at 20% 10%,rgba(255,255,255,.18) 0 60px,transparent 61px),radial-gradient(circle at 85% 30%,rgba(255,255,255,.12) 0 40px,transparent 41px)}
+#app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 10px)}
+header{display:flex;align-items:center;gap:8px}
+header h1{flex:1;margin:0;text-align:center;font-size:26px;line-height:1.05;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.ib{height:44px;min-width:44px;border:0;border-radius:14px;background:#fff;color:#13213a;font:800 16px "Baloo Bhaijaan 2",sans-serif;box-shadow:0 4px 0 rgba(0,0,0,.18);padding:0 10px;cursor:pointer}
+.ib:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.ib.on{background:#ffd23f}
+.ib:focus-visible,.box:focus-visible,.big:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;margin-top:8px;min-height:0}
+#cv{display:block;border-radius:22px;background:var(--card);box-shadow:0 8px 0 var(--bg2),0 14px 30px rgba(0,0,0,.15)}
+#slots{display:grid;grid-template-columns:repeat(var(--sc,5),minmax(0,1fr));gap:8px;margin-top:12px}
+.slot{height:56px;border-radius:14px;background:rgba(255,255,255,.35);border:2px dashed rgba(255,255,255,.7);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.slot .box{position:absolute;inset:0;height:auto}
+.slot .bar{position:absolute;bottom:0;right:0;left:0;height:5px;background:rgba(0,0,0,.25)}
+.slot .bar i{display:block;height:100%;background:#fff}
+#queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.col{display:flex;flex-direction:column;gap:6px}
+.box{height:54px;border:0;border-radius:14px;color:#fff;font:800 24px/1 "Baloo Bhaijaan 2",sans-serif;-webkit-text-stroke:1px rgba(0,0,0,.45);text-shadow:0 2px 0 rgba(0,0,0,.35);box-shadow:inset 0 -6px 0 rgba(0,0,0,.22),0 3px 0 rgba(0,0,0,.2);display:flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0}
+.box svg{width:22px;height:22px;-webkit-text-stroke:0}
+.col .box:not(:first-child){height:36px;font-size:17px;opacity:.55;cursor:default;filter:saturate(.7)}
+.col .box:nth-child(3){height:26px;font-size:14px;opacity:.35}
+.col .box:first-child:active{transform:translateY(3px)}
+.box.white{color:#13213a;-webkit-text-stroke:0;text-shadow:none}
+.empty{height:54px;border-radius:14px;background:rgba(0,0,0,.08)}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+#ov{position:fixed;inset:0;background:rgba(10,30,34,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+#ov.show{display:flex}
+.panel{background:var(--card);color:var(--ink);border-radius:26px;padding:24px 22px;width:min(360px,100%);text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+.panel h2{margin:0 0 6px;font-size:36px;line-height:1.05}
+.panel p{margin:0 0 18px;font-size:17px}
+.panel svg{width:120px;height:90px}
+.big{display:block;width:100%;height:56px;border:0;border-radius:16px;background:var(--acc);color:#fff;font:800 22px "Baloo Bhaijaan 2",sans-serif;box-shadow:0 5px 0 #c73a52;margin-top:10px;cursor:pointer}
+.big.alt{background:var(--soft);color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.15)}
+#hint{color:#fff;text-align:center;font-size:14px;margin-top:6px;min-height:20px;opacity:.95}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="ib" id="pause" aria-label="إيقاف مؤقت">II</button>
+    <h1 id="lvl">المرحلة 1</h1>
+    <button class="ib" id="spd" aria-label="سرعة مضاعفة">x2</button>
+  </header>
+  <div id="stage"><canvas id="cv" aria-label="لوحة اللعب"></canvas></div>
+  <div id="slots"></div>
+  <div id="hint">اضغط على صندوق لإطلاق الخنافس</div>
+  <div id="queue"></div>
+</div>
+<div id="ov"><div class="panel" id="panel"></div></div>
+
+<script>
+{
+const PAL=['#ff4d5e','#ff9f1c','#ffd23f','#3ddc84','#2ec4f0','#4361ee','#9b5de5','#f15bb5','#8d5a3b','#ffffff','#2b2d42','#00b894'];
+const DARK=c=>{const n=parseInt(c.slice(1),16);const f=v=>Math.max(0,Math.round(v*.62));return`rgb(${f(n>>16)},${f(n>>8&255)},${f(n&255)})`};
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let S={};let speed=1,paused=false,level=1;
+try{level=+localStorage.getItem('bf-level')||1}catch(e){}
+
+/* ---------- random ---------- */
+let seed=1;const rnd=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
+const pick=a=>a[Math.floor(rnd()*a.length)];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+
+/* ---------- picture generators ---------- */
+function colors(k){return shuffle([0,1,2,3,4,5,6,7,8,11]).slice(0,k)}
+const GENS=[
+ function quilt(N){const c=colors(ri(4,6)),b=ri(3,5);const m=[];for(let by=0;by<N;by+=b)for(let bx=0;bx<N;bx+=b)m.push(pick(c));const w=Math.ceil(N/b);return(x,y)=>(x%b==b-1&&y%b==b-1&&rnd()<.0)?10:m[Math.floor(y/b)*w+Math.floor(x/b)]},
+ function rings(N){const c=colors(ri(3,5)),w=ri(2,3),h=(N-1)/2;return(x,y)=>c[Math.floor(Math.max(Math.abs(x-h),Math.abs(y-h))/w)%c.length]},
+ function stripes(N){const c=colors(ri(3,5)),w=ri(2,4);return(x,y)=>c[Math.floor((x+y)/w)%c.length]},
+ function heart(N){const [bg,h,r]=colors(3);return(x,y)=>{const X=(x-(N-1)/2)/(N*.36),Y=-(y-N*.46)/(N*.36);const v=(X*X+Y*Y-1)**3-X*X*Y**3;return v<=0?h:(v<.08&&Y>-1.1?r:bg)}},
+ function sun(N){const [bg,s,ray]=[4,2,1];const h=(N-1)/2;return(x,y)=>{const dx=x-h,dy=y-h,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<N*.24)return s;if(d<N*.46&&Math.cos(a*8)>.55)return ray;return y>N*.82?3:bg}},
+ function mushroom(N){const h=(N-1)/2;return(x,y)=>{const dx=x-h,cy=N*.52;if(y<cy&&Math.hypot(dx/(N*.44),(y-cy)/(N*.42))<1){const sx=(x*7+y*3)%11;return(Math.hypot(dx%5-0,(y%5)-2)<1.3&&y>N*.18)?9:0}if(y>=cy&&y<N*.88&&Math.abs(dx)<N*.15)return 9;return y>=N*.88?3:4}},
+ function waves(N){const c=colors(ri(3,5));return(x,y)=>c[Math.floor((y+Math.sin(x/N*Math.PI*2)*N*.12+N)/(N/c.length*1.0))%c.length]},
+ function diamond(N){const c=colors(ri(3,4)),h=(N-1)/2,w=ri(2,3);return(x,y)=>c[Math.floor((Math.abs(x-h)+Math.abs(y-h))/w)%c.length]},
+ function fish(N){const h=(N-1)/2;return(x,y)=>{const X=(x-N*.42)/(N*.32),Y=(y-h)/(N*.22);if(X*X+Y*Y<1){if(Math.hypot(x-N*.6,y-h*.85)<N*.05)return 10;return Math.floor(x/3)%2?1:2}if(x<N*.2&&x>N*.04&&Math.abs(y-h)<(N*.2-x)*1.1)return 1;return y>N*.85?11:4}}
+];
+
+/* ---------- level setup ---------- */
+function build(lv){
+ seed=lv*7919+13;
+ const N=Math.min(14+Math.floor(lv*1.2),30);
+ const g=GENS[(lv-1)%GENS.length](N);
+ const grid=new Int8Array(N*N);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++)grid[y*N+x]=g(x,y);
+ // depth from edge (BFS) to order boxes outer-first
+ const dep=new Int16Array(N*N).fill(-1),q=[];
+ for(let i=0;i<N*N;i++){const x=i%N,y=i/N|0;if(!x||!y||x==N-1||y==N-1){dep[i]=0;q.push(i)}}
+ for(let k=0;k<q.length;k++){const i=q[k],x=i%N,y=i/N|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const j=Y*N+X;if(dep[j]<0){dep[j]=dep[i]+1;q.push(j)}}}
+ const by={};for(let i=0;i<N*N;i++)(by[grid[i]]??=[]).push(i);
+ const chunks=[];const lo=Math.max(6,Math.round(N*.7)),hi=Math.round(N*2.4);
+ for(const c in by){const cells=by[c].sort((a,b)=>dep[a]-dep[b]);let k=0;while(k<cells.length){let n=ri(lo,hi);if(cells.length-k-n<lo)n=cells.length-k;const part=cells.slice(k,k+n);chunks.push({c:+c,n,d:part.reduce((s,i)=>s+dep[i],0)/n+rnd()*N*.12});k+=n}}
+ chunks.sort((a,b)=>a.d-b.d);
+ const cols=[[],[],[],[]];chunks.forEach((ch,i)=>cols[i%4].push({c:ch.c,n:ch.n}));
+ const sc=lv<3?5:5;
+ S={lv,N,grid,cols,slots:Array(sc).fill(null),sc,res:new Uint8Array(N*N),bugs:[],crumbs:[],left:N*N,state:'play',extra:false,stuck:0};
+ $('lvl').textContent='المرحلة '+lv;
+ renderUI();resize();
+}
+
+/* ---------- UI ---------- */
+const BUG='<svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="7" ry="8" fill="rgba(0,0,0,.35)"/><circle cx="12" cy="6" r="3.5" fill="rgba(0,0,0,.45)"/><path d="M12 7v15" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/></svg>';
+function boxHTML(b,i,front){return`<button class="box${b.c==9||b.c==2?' white':''}" style="background:${PAL[b.c]}" data-col="${i}" ${front?'':'tabindex="-1" aria-hidden="true"'}>${front?BUG:''}${b.n}</button>`}
+function renderUI(){
+ $('slots').style.setProperty('--sc',S.sc);
+ $('slots').innerHTML=S.slots.map(s=>`<div class="slot">${s?`<div class="box${s.c==9||s.c==2?' white':''}" style="background:${PAL[s.c]}">${s.left}</div><div class="bar"><i style="width:${s.left/s.n*100}%"></i></div>`:''}</div>`).join('');
+ $('queue').innerHTML=S.cols.map((col,i)=>`<div class="col">${col.length?col.slice(0,3).map((b,k)=>boxHTML(b,i,k==0)).join(''):'<div class="empty"></div>'}</div>`).join('');
+}
+let slotEls=[];
+function updSlots(){
+ const els=$('slots').children;
+ S.slots.forEach((s,i)=>{if(!s)return;const e=els[i];if(!e)return;const b=e.firstChild,bar=e.querySelector('i');if(b)b.textContent=s.left;if(bar)bar.style.width=(s.left/s.n*100)+'%'})
+}
+$('queue').addEventListener('click',e=>{
+ const b=e.target.closest('.box');if(!b||b.dataset.col==null||S.state!='play'||paused)return;
+ const col=S.cols[+b.dataset.col];if(!col.length)return;
+ const free=S.slots.indexOf(null);
+ if(free<0){b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300);hint('الخانات ممتلئة! انتظر حتى تنتهي الخنافس');return}
+ const bx=col.shift();S.slots[free]={c:bx.c,n:bx.n,left:bx.n,fly:0,cool:0};S.stuck=0;
+ beep(520,.06);renderUI();hint('');
+});
+function hint(t){$('hint').textContent=t}
+
+/* ---------- canvas ---------- */
+let W=0,H=0,cell=0,ox=0,oy=0,holeX=0,holeY=0,dpr=1;
+function resize(){
+ if(!S.N)return;
+ const st=$('stage');const aw=st.clientWidth,ah=st.clientHeight;
+ const holeH=56;
+ let w=Math.min(aw,ah-holeH*0+0);w=Math.min(w,(ah)/(1+holeH/ Math.max(aw,1)));
+ w=Math.max(160,Math.min(aw,ah-holeH));
+ W=w;H=w+holeH;dpr=Math.min(window.devicePixelRatio||1,3);
+ cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';
+ const pad=12;cell=(W-pad*2)/S.N;ox=pad;oy=pad;holeX=W/2;holeY=W+holeH/2-6;
+}
+const ro=new ResizeObserver(resize);ro.observe($('stage'));
+
+function exposed(i){const N=S.N,x=i%N,y=i/N|0;if(!x||!y||x==N-1||y==N-1)return true;const g=S.grid;return g[i-1]<0||g[i+1]<0||g[i-N]<0||g[i+N]<0}
+function target(c){
+ const N=S.N,g=S.grid;let best=-1,bd=1e9;
+ for(let i=0;i<N*N;i++){if(g[i]!=c||S.res[i]||!exposed(i))continue;const x=i%N,y=i/N|0;const d=Math.hypot(ox+(x+.5)*cell-holeX,oy+(y+.5)*cell-holeY)+rnd()*cell*3;if(d<bd){bd=d;best=i}}
+ return best;
+}
+function canEat(c){const N=S.N,g=S.grid;for(let i=0;i<N*N;i++)if(g[i]==c&&!S.res[i]&&exposed(i))return true;return false}
+
+/* ---------- loop ---------- */
+let last=performance.now(),uiT=0;
+function step(dt){
+ if(S.state!='play')return;
+ S.slots.forEach((s,si)=>{
+  if(!s)return;
+  s.cool-=dt;
+  if(s.cool<=0&&s.left-s.fly>0){
+   const t=target(s.c);
+   if(t>=0){S.res[t]=1;s.fly++;const x=t%S.N,y=t/S.N|0;
+    S.bugs.push({si,c:s.c,t,x:holeX+(rnd()-.5)*20,y:holeY,tx:ox+(x+.5)*cell,ty:oy+(y+.5)*cell,ph:0,sp:260+rnd()*80,w:rnd()*6});
+    s.cool=.07;}
+   else s.cool=.15;
+  }
+ });
+ for(const b of S.bugs){
+  const tx=b.ph?holeX:b.tx,ty=b.ph?holeY:b.ty;const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);const mv=b.sp*dt*(1+W/600);
+  b.a=Math.atan2(dy,dx);b.w+=dt*30;
+  if(d<=mv){b.x=tx;b.y=ty;
+   if(!b.ph){b.ph=1;S.grid[b.t]=-1;S.res[b.t]=0;S.left--;const s=S.slots[b.si];s.left--;s.fly--;
+    for(let k=0;k<3;k++)S.crumbs.push({x:b.x,y:b.y,vx:(rnd()-.5)*90,vy:-rnd()*90,l:.5,c:b.c});
+    if(rnd()<.25)beep(880+rnd()*200,.02);
+    if(s.left<=0){S.slots[b.si]=null;renderUI()}else uiT=1;
+   }else b.dead=1;
+  }else{b.x+=dx/d*mv;b.y+=dy/d*mv}
+ }
+ S.bugs=S.bugs.filter(b=>!b.dead);
+ for(const c of S.crumbs){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=300*dt;c.l-=dt}
+ S.crumbs=S.crumbs.filter(c=>c.l>0);
+ if(S.left<=0&&!S.bugs.length){win();return}
+ // stuck: all slots full, nothing flying, nothing can eat
+ if(S.slots.every(s=>s)&&!S.bugs.length&&S.slots.every(s=>!canEat(s.c))){S.stuck+=dt;if(S.stuck>.6)lose()}else S.stuck=0;
+}
+function draw(){
+ const c=ctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+ const N=S.N,g=S.grid,dark=matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!='light'||document.documentElement.dataset.theme=='dark';
+ // board tray
+ c.fillStyle=dark?'#22363b':'#f1fbfa';rr(c,ox-4,oy-4,cell*N+8,cell*N+8,10);c.fill();
+ const gap=cell>9?1:.5;
+ for(let i=0;i<N*N;i++){const v=g[i];if(v<0)continue;const x=ox+(i%N)*cell,y=oy+(i/N|0)*cell;
+  c.fillStyle=PAL[v];c.fillRect(x+gap/2,y+gap/2,cell-gap,cell-gap);
+  if(cell>7){c.fillStyle='rgba(255,255,255,.28)';c.fillRect(x+gap/2,y+gap/2,cell-gap,Math.max(1,cell*.18));c.fillStyle='rgba(0,0,0,.14)';c.fillRect(x+gap/2,y+cell-gap/2-Math.max(1,cell*.16),cell-gap,Math.max(1,cell*.16))}
+ }
+ // hole
+ c.fillStyle='#6b4430';c.beginPath();c.ellipse(holeX,holeY+3,34,13,0,0,7);c.fill();
+ c.fillStyle='#2a1810';c.beginPath();c.ellipse(holeX,holeY,30,11,0,0,7);c.fill();
+ for(const k of S.crumbs){c.globalAlpha=Math.max(0,k.l*2);c.fillStyle=PAL[k.c];c.fillRect(k.x-2,k.y-2,4,4)}c.globalAlpha=1;
+ const sz=Math.max(5,Math.min(9,cell*.55));
+ for(const b of S.bugs)bug(c,b.x,b.y,b.a,sz,PAL[b.c],b.w);
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function bug(c,x,y,a,s,col,w){
+ c.save();c.translate(x,y);c.rotate(a+Math.PI/2);
+ c.strokeStyle='#2b2d42';c.lineWidth=Math.max(1,s*.18);const l=Math.sin(w)*s*.25;
+ c.beginPath();for(const k of[-1,0,1]){c.moveTo(-s*.5,k*s*.4);c.lineTo(-s*1.05,k*s*.4+l*(k?1:-1));c.moveTo(s*.5,k*s*.4);c.lineTo(s*1.05,k*s*.4-l*(k?1:-1))}c.stroke();
+ c.fillStyle='#2b2d42';c.beginPath();c.arc(0,-s*.85,s*.42,0,7);c.fill();
+ c.fillStyle=col;c.beginPath();c.ellipse(0,s*.1,s*.62,s*.8,0,0,7);c.fill();c.stroke();
+ c.beginPath();c.moveTo(0,-s*.7);c.lineTo(0,s*.9);c.stroke();
+ c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(-s*.25,-s*.1,s*.14,0,7);c.fill();
+ c.restore();
+}
+function loop(now){
+ let dt=Math.min(.05,(now-last)/1000);last=now;
+ if(!paused&&S.state=='play'){dt*=speed;const n=speed>1?2:1;for(let k=0;k<n;k++)step(dt/n)}
+ if(uiT){updSlots();uiT=0}
+ draw();requestAnimationFrame(loop);
+}
+
+/* ---------- overlays ---------- */
+const ART_WIN='<svg viewBox="0 0 120 90"><circle cx="60" cy="50" r="30" fill="#ffd23f"/><path d="M46 50l10 10 20-22" stroke="#13213a" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="20" r="5" fill="#ff5d73"/><circle cx="100" cy="16" r="4" fill="#2ec4f0"/><circle cx="104" cy="70" r="5" fill="#3ddc84"/><circle cx="14" cy="72" r="4" fill="#9b5de5"/></svg>';
+const ART_LOSE='<svg viewBox="0 0 120 90"><ellipse cx="60" cy="56" rx="26" ry="30" fill="#ff5d73" stroke="#2b2d42" stroke-width="4"/><circle cx="60" cy="24" r="13" fill="#2b2d42"/><circle cx="54" cy="22" r="3" fill="#fff"/><circle cx="66" cy="22" r="3" fill="#fff"/><path d="M60 38v46" stroke="#2b2d42" stroke-width="4"/></svg>';
+function show(html){$('panel').innerHTML=html;$('ov').classList.add('show')}
+function hide(){$('ov').classList.remove('show')}
+function win(){S.state='win';level=S.lv+1;try{localStorage.setItem('bf-level',level)}catch(e){}
+ beep(660,.1);setTimeout(()=>beep(990,.15),120);
+ show(`${ART_WIN}<h2>أحسنت!</h2><p>الخنافس أكلت الصورة كاملة في المرحلة ${S.lv}</p><button class="big" id="next">المرحلة التالية</button>`);
+ $('next').onclick=()=>{hide();build(level)}}
+function lose(){S.state='lose';beep(200,.25);
+ show(`${ART_LOSE}<h2>علقت الخنافس!</h2><p>كل الخانات ممتلئة ولا يوجد لون مكشوف تأكله.</p>${S.extra?'':'<button class="big" id="more">أضف خانة إضافية</button>'}<button class="big alt" id="retry">أعد المرحلة</button>`);
+ if(!S.extra)$('more').onclick=()=>{S.extra=true;S.sc++;S.slots.push(null);S.state='play';S.stuck=0;hide();renderUI()};
+ $('retry').onclick=()=>{hide();build(S.lv)}}
+$('pause').onclick=()=>{if(S.state!='play')return;paused=true;
+ show(`<h2>إيقاف مؤقت</h2><p>المرحلة ${S.lv}</p><button class="big" id="res">متابعة</button><button class="big alt" id="rst">إعادة المرحلة</button><button class="big alt" id="home">من البداية (المرحلة 1)</button>`);
+ $('res').onclick=()=>{paused=false;hide()};$('rst').onclick=()=>{paused=false;hide();build(S.lv)};
+ $('home').onclick=()=>{paused=false;hide();level=1;try{localStorage.setItem('bf-level',1)}catch(e){}build(1)}};
+$('spd').onclick=()=>{speed=speed>1?1:2;$('spd').classList.toggle('on',speed>1)};
+
+/* ---------- sound ---------- */
+let ac=null;
+function beep(f,d){try{ac??=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+build(level);
+if(level==1)show(`${ART_WIN.replace('#ffd23f','#2ec4f0')}<h2>وليمة الخنافس</h2><p>أطلق صناديق الخنافس الملونة. كل خنفساء تأكل بكسلات لونها المكشوفة من الأطراف. لديك 5 خانات فقط — اختر الترتيب بذكاء!</p><button class="big" id="go">العب</button>`),$('go').onclick=hide;
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
