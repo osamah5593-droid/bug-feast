@@ -116,10 +116,10 @@ function mutate(cols, B) {
   c[b].splice(r < 0.75 ? 0 : Math.floor(rnd() * (c[b].length + 1)), 0, id); return c;
 }
 
-function solveLevel(L, lv, budget = 1) {
+function solveLevel(L, lv, budget = 1, fewer = 0) {
   const T = WAYS(lv), N = L.N, g = decode(L.g, N);
   seed = lv * 7919 + 1 + (+process.env.SEED || 0);
-  const M = makeBoxes(g, N, BOXES(lv)), S = solver(N, M.boxes, M.owner), goal = RATIO(lv), B = M.boxes.length;
+  const M = makeBoxes(g, N, BOXES(lv) - fewer), S = solver(N, M.boxes, M.owner), goal = RATIO(lv), B = M.boxes.length;
   let best = null;
   const t0 = Date.now(), limit = 60000 * budget, time = () => Date.now() - t0 < limit;
   const spread = cols => { const l = cols.map(c => c.length); return (Math.max(...l) - Math.min(...l)) / B };
@@ -153,7 +153,9 @@ if (require.main === module) {
   const fails = [];
   levels.forEach((L, i) => {
     const lv = i + 1; if (only.length && !only.includes(lv)) return;
-    const t0 = Date.now(), r = solveLevel(L, lv, +process.env.BUDGET || 1);
+    const t0 = Date.now();
+    let r = null; // if the exact count isn't found in time, try again with a few boxes less
+    for (const fewer of [0, 3, 6]) { r = solveLevel(L, lv, +process.env.BUDGET || 1, fewer); if (r) break }
     if (!r) { fails.push(lv); console.log(lv, 'FAILED', 'target', WAYS(lv)); return }
     levels[i] = r;
     if (process.env.OUT) { fs.writeFileSync(path.join(process.env.OUT, lv + '.json'), JSON.stringify(r)); console.log(lv, 'ok', r.sm + '%', ((Date.now() - t0) / 1000).toFixed(0) + 's'); return }
