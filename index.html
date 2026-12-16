@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="وليمة الخنافس">
-<title>وليمة الخنافس</title>
+<meta name="apple-mobile-web-app-title" content="Bug Feast">
+<title>Bug Feast</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#5ec8ff">
-<meta name="claude:search" content="لعبة ألغاز للجوال: صورة من مربعات بكسل ملونة على مفرش نزهة، وتطلق صناديق خنافس ملونة لتأكل البكسلات من لونها من الأطراف إلى الداخل. خريطة مراحل على شكل طريق متعرج يمر بالتراب والغابة وبلاط المطبخ والشاطئ حتى السماء. A pixel-eating color sorting puzzle game for iPhone with a winding level map.">
+<meta name="claude:search" content="Bug Feast: a pixel-eating colour puzzle for iPhone. Send out boxes of coloured bugs that eat their colour from the edges of a pixel picture. Winding level map through forest, desert, candy town, deep sea and space. English with an Arabic option.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -188,22 +188,22 @@ body[data-w="4"]{background:radial-gradient(circle at 20% 8%,#fff 0 1.5px,transp
 <body>
 <div id="app">
   <header>
-    <button class="ib" id="pause" aria-label="إيقاف مؤقت"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="11.5" y="3" width="4.5" height="14" rx="1.5" fill="currentColor"/></svg></button>
-    <div class="badge"><span id="lvl">المرحلة 1</span></div>
-    <button class="ib" id="spd" aria-label="سرعة مضاعفة">x2</button>
+    <button class="ib" id="pause" data-ta="paused"><svg viewBox="0 0 20 20"><rect x="4" y="3" width="4.5" height="14" rx="1.5" fill="currentColor"/><rect x="11.5" y="3" width="4.5" height="14" rx="1.5" fill="currentColor"/></svg></button>
+    <div class="badge"><span id="lvl"></span></div>
+    <button class="ib" id="spd" data-ta="speed">x2</button>
   </header>
-  <div id="stage"><canvas id="cv" aria-label="لوحة اللعب"></canvas></div>
+  <div id="stage"><canvas id="cv" data-ta="board"></canvas></div>
   <div id="ground">
     <div id="pu"></div>
     <div id="slots"></div>
-    <div id="hint">اضغط على صندوق لإطلاق الخنافس</div>
+    <div id="hint" data-t="tapHint"></div>
     <div id="queue"></div>
   </div>
 </div>
-<section id="map" class="hide" aria-label="خريطة المراحل">
+<section id="map" class="hide" data-ta="mapA">
   <div id="mapScroll"><div id="trail"><svg id="world" aria-hidden="true"></svg></div></div>
-  <div id="mapTop"><button class="ib" id="setBtn" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z" fill="currentColor"/><circle cx="12" cy="12" r="3.6" fill="#fff"/></svg></button><div><h2>وليمة الخنافس</h2><p><span class="coin" id="coins">0</span> &nbsp;<button class="key" id="chestBtn" aria-label="صندوق الكنز">0/3</button></p></div><button class="ib" id="dailyBtn" aria-label="الهدية اليومية"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2" fill="currentColor"/><rect x="2" y="6" width="20" height="5" rx="1.5" fill="currentColor"/><path d="M12 6v15" stroke="#fff" stroke-width="2.4"/><path d="M12 6c-2-4-6-3-5 0M12 6c2-4 6-3 5 0" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>
-  <div id="mapBot"><button class="ib xl" id="shopBtn" aria-label="المتجر"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" fill="currentColor"/><path d="M9 10V6a3 3 0 0 1 6 0v4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button><button class="big" id="playBtn"></button><button class="ib xl" id="heroBtn" aria-label="الشخصيات"></button></div>
+  <div id="mapTop"><button class="ib" id="setBtn" data-ta="settings"><svg viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9L2 13.7v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8z" fill="currentColor"/><circle cx="12" cy="12" r="3.6" fill="#fff"/></svg></button><div><h2 data-t="title"></h2><p><span class="coin" id="coins">0</span> &nbsp;<button class="key" id="chestBtn" data-ta="chestT">0/3</button></p></div><button class="ib" id="dailyBtn" data-ta="dailyT"><svg viewBox="0 0 24 24"><rect x="3" y="9" width="18" height="12" rx="2" fill="currentColor"/><rect x="2" y="6" width="20" height="5" rx="1.5" fill="currentColor"/><path d="M12 6v15" stroke="#fff" stroke-width="2.4"/><path d="M12 6c-2-4-6-3-5 0M12 6c2-4 6-3 5 0" stroke="currentColor" stroke-width="2" fill="none"/></svg></button></div>
+  <div id="mapBot"><button class="ib xl" id="shopBtn" data-ta="shop"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z" fill="currentColor"/><path d="M9 10V6a3 3 0 0 1 6 0v4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button><button class="big" id="playBtn"></button><button class="ib xl" id="heroBtn" data-ta="heroes"></button></div>
 </section>
 <div id="ov"><div class="panel" id="panel"></div></div>
 
@@ -213,12 +213,47 @@ const PAL=['#ff4757','#ff9f1a','#ffd32a','#2ed573','#1fc8f5','#3b5bfd','#9c55f2'
 let LEVELS=[],ALL=0;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let coins=store.get('bf-coins',0),stars=store.get('bf-stars',{}),owned=store.get('bf-owned',['classic','wood']),skin=store.get('bf-skin','classic'),frame=store.get('bf-frame','wood');
+/* ---------- language: English is the base, Arabic is an option ---------- */
+let lang=store.get('bf-lang','en');
+const TX={
+ en:{title:'Bug Feast',paused:'Paused',speed:'Double speed',board:'Game board',mapA:'Level map',tapHint:'Tap a box to send out the bugs',settings:'Settings',shop:'Shop',heroes:'Characters',
+  level:n=>`Level ${n}`,locked:n=>`Level ${n}, locked`,playLv:n=>`Play level ${n}`,allDone:'All levels done',boxA:n=>`Box of ${n} bugs`,
+  full:'All slots are full! Wait for the bugs to finish',none:'None left! Find more in the treasure chest or the shop',shdInfo:'The shield works by itself: if you get stuck, it gives you an extra slot',
+  x2on:'Coins ×2 this level!',magNone:'The magnet sends a stuck box back, but no box is stuck right now',magOk:'Box sent back!',saved:'The shield saved you! Extra slot',
+  tipNo:'Win without help to get ⭐⭐⭐',tipYes:'Smart play!',champ:'Champion!',allDoneP:n=>`You finished all ${n} levels. New levels coming soon.`,map:'Map',
+  wellDone:'Well done!',ate:n=>`The bugs ate the whole ${n}.`,next:'Next level',again:'Replay for stars',stuck:'Stuck!',stuckP:'Every slot holds a sleeping box 💤 that can\'t eat yet. Think about the order!',
+  more:'Add an extra slot',retry:'Try again',resume:'Resume',restart:'Restart level',
+  dailyT:'Daily gift',dailyP:'Come back every day. The gift grows until day 7.',dailyGot:'You got today\'s gift. Come back tomorrow!',day:n=>`Day ${n}`,claim:n=>`Claim ${n}`,back:'Back',use:'Use',
+  pu:'Power-ups',frames:'Frames',chestT:'Treasure chest',chestP:'Finish a level with ⭐⭐⭐ to get a key. 3 keys open the chest.',open:'Open',wow:'Wow!',nice:'Nice!',
+  music:'Music',sounds:'Sounds',langBtn:'العربية',intro:'Tap a box. Its bugs eat their colour from the edges of the picture.',go:'Let\'s go',
+  loadErr:'Couldn\'t load',loadP:'Couldn\'t load the levels. Check your connection and open the game again.',
+  mag:'Magnet',shd:'Shield',x2:'Coins ×2',classic:'Ladybug',bee:'Bee',star:'Stars',ninja:'Ninja',crown:'King',
+  wood:'Wood',ocean:'Ocean',candy:'Candy',mint:'Mint',night:'Night',gold:'Gold',
+  w0:'Forest',w1:'Desert',w2:'Candy Town',w3:'Deep Sea',w4:'Space'},
+ ar:{title:'وليمة الخنافس',paused:'إيقاف مؤقت',speed:'سرعة مضاعفة',board:'لوحة اللعب',mapA:'خريطة المراحل',tapHint:'اضغط على صندوق لإطلاق الخنافس',settings:'الإعدادات',shop:'المتجر',heroes:'الشخصيات',
+  level:n=>`المرحلة ${n}`,locked:n=>`المرحلة ${n} مقفلة`,playLv:n=>`العب المرحلة ${n}`,allDone:'خلصت كل المراحل',boxA:n=>`صندوق ${n} خنفساء`,
+  full:'الخانات ممتلئة! انتظر حتى تنتهي الخنافس',none:'خلصت! تلقاها في صندوق الكنز أو المتجر',shdInfo:'الدرع يشتغل لحاله: لو علقت يعطيك خانة إضافية',
+  x2on:'عملات هالمرحلة ×2!',magNone:'المغناطيس يرجّع صندوق عالق، وما فيه صندوق عالق الحين',magOk:'رجّعنا الصندوق مكانه!',saved:'الدرع أنقذك! خانة إضافية',
+  tipNo:'حلها بدون مساعدات وتاخذ ⭐⭐⭐',tipYes:'لعب ذكي!',champ:'بطل!',allDoneP:n=>`خلصت كل المراحل الـ ${n}. مراحل جديدة قريباً.`,map:'الخريطة',
+  wellDone:'أحسنت!',ate:n=>`الخنافس أكلت «${n}» كاملة.`,next:'المرحلة التالية',again:'أعد المرحلة للنجوم',stuck:'علقت الخنافس!',stuckP:'كل الخانات فيها صناديق نايمة 💤 ما تقدر تاكل. فكّر بالترتيب!',
+  more:'أضف خانة إضافية',retry:'أعد المرحلة',resume:'متابعة',restart:'إعادة المرحلة',
+  dailyT:'الهدية اليومية',dailyP:'ارجع كل يوم، والهدية تكبر لين اليوم السابع.',dailyGot:'استلمت هدية اليوم. ارجع بكرة!',day:n=>`اليوم ${n}`,claim:n=>`استلم ${n}`,back:'رجوع',use:'اختر',
+  pu:'المساعدات',frames:'البراويز',chestT:'صندوق الكنز',chestP:'خلّص مرحلة بـ ⭐⭐⭐ وتاخذ مفتاح. 3 مفاتيح تفتح الصندوق.',open:'افتح',wow:'وااو!',nice:'حلو!',
+  music:'موسيقى',sounds:'أصوات',langBtn:'English',intro:'اضغط صندوق، وخنافسه تاكل لونها من أطراف الصورة.',go:'يلا نبدأ',
+  loadErr:'تعذّر التحميل',loadP:'ما قدرت أحمّل المراحل. تأكد من الإنترنت وافتح اللعبة مرة ثانية.',
+  mag:'مغناطيس',shd:'درع',x2:'عملات ×2',classic:'الدعسوقة',bee:'النحلة',star:'النجوم',ninja:'النينجا',crown:'الملك',
+  wood:'خشب',ocean:'بحر',candy:'حلاوة',mint:'نعناع',night:'ليل',gold:'ذهب',
+  w0:'الغابة',w1:'الصحراء',w2:'مدينة الحلوى',w3:'أعماق البحر',w4:'الفضاء'}};
+const t=(k,...a)=>{const v=TX[lang][k]??TX.en[k];return typeof v=='function'?v(...a):v};
+function applyLang(){const h=document.documentElement;h.lang=lang;h.dir=lang=='ar'?'rtl':'ltr';document.title=t('title');
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)))}
+applyLang();
 let keys=store.get('bf-keys',0),pu=store.get('bf-pu',{mag:1,shd:1,x2:1}),opt=store.get('bf-opt',{music:true,sfx:true});
-const PU=[['mag','مغناطيس',60,'<svg viewBox="0 0 24 24"><path d="M4 3h5v9a3 3 0 0 0 6 0V3h5v9a8 8 0 0 1-16 0z" fill="#ff4757" stroke="#2f3542" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 3h5v4H4zM15 3h5v4h-5z" fill="#dfe4ea" stroke="#2f3542" stroke-width="1.6"/></svg>'],
- ['shd','درع',80,'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#1fc8f5" stroke="#2f3542" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'],
- ['x2','عملات ×2',50,'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc61a" stroke="#c27c00" stroke-width="2"/><text x="12" y="16.2" text-anchor="middle" font-size="10.5" font-weight="800" fill="#7a4a00" font-family="sans-serif">×2</text></svg>']];
-const SKINS=[['classic','الدعسوقة',0],['bee','النحلة',150],['star','النجوم',250],['ninja','النينجا',300],['crown','الملك',400]];
-const FRAMES=[['wood','خشب',0,['#dc9a5a','#a9652f','#7a431c','#e9b27a']],['ocean','بحر',200,['#8fe3ff','#2b86d9','#1b4f8f','#e0f7ff']],['candy','حلاوة',200,['#ffc2dc','#ff5fb0','#c9287f','#fff']],['mint','نعناع',250,['#c9fbe4','#21c08b','#0f7a56','#fff']],['night','ليل',300,['#6b7bd6','#2a2f6e','#151838','#ffd43b']],['gold','ذهب',500,['#ffe680','#e0a800','#8a6200','#fff6c4']]];
+const PU=[['mag','',60,'<svg viewBox="0 0 24 24"><path d="M4 3h5v9a3 3 0 0 0 6 0V3h5v9a8 8 0 0 1-16 0z" fill="#ff4757" stroke="#2f3542" stroke-width="1.6" stroke-linejoin="round"/><path d="M4 3h5v4H4zM15 3h5v4h-5z" fill="#dfe4ea" stroke="#2f3542" stroke-width="1.6"/></svg>'],
+ ['shd','',80,'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#1fc8f5" stroke="#2f3542" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 12l3 3 5-6" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'],
+ ['x2','',50,'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc61a" stroke="#c27c00" stroke-width="2"/><text x="12" y="16.2" text-anchor="middle" font-size="10.5" font-weight="800" fill="#7a4a00" font-family="sans-serif">×2</text></svg>']];
+const SKINS=[['classic','',0],['bee','',150],['star','',250],['ninja','',300],['crown','',400]];
+const FRAMES=[['wood','',0,['#dc9a5a','#a9652f','#7a431c','#e9b27a']],['ocean','',200,['#8fe3ff','#2b86d9','#1b4f8f','#e0f7ff']],['candy','',200,['#ffc2dc','#ff5fb0','#c9287f','#fff']],['mint','',250,['#c9fbe4','#21c08b','#0f7a56','#fff']],['night','',300,['#6b7bd6','#2a2f6e','#151838','#ffd43b']],['gold','',500,['#ffe680','#e0a800','#8a6200','#fff6c4']]];
 const setCoins=v=>{coins=v;store.set('bf-coins',v);const e=document.getElementById('coins');if(e)e.textContent=v};
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
@@ -243,7 +278,7 @@ function build(lv){
  const sc=L.s||5;
  S={lv,N,grid,cols,pix,slots:Array(sc).fill(null),sc,res:new Uint8Array(N*N),bugs:[],crumbs:[],left:N*N,state:'play',extra:false,stuck:0,t:0,miss:0,launched:0,combo:0,lastEat:-1,x2:false,shielded:false,magged:false,shk:0};
  document.body.dataset.w=Math.floor((lv-1)/20)%5;renderPU();
- $('lvl').textContent='المرحلة '+lv;S.name=L.n;
+ $('lvl').textContent=t('level',lv);S.name=lang=='ar'?L.n:L.e||L.n;S.L=L;
  renderUI();resize();
 }
 
@@ -269,7 +304,7 @@ function spath(x,y,R,r){const p=[];for(let k=0;k<10;k++){const a=k*Math.PI/5-Mat
 
 /* ---------- UI ---------- */
 const BUG_ICON='<svg viewBox="0 0 24 24"><g stroke="#2f3542" stroke-width="1.6" stroke-linecap="round"><path d="M7 11l-4-2M7 15H2.5M7 19l-4 2M17 11l4-2M17 15h4.5M17 19l4 2M10 4L8 1.5M14 4l2-2.5"/></g><circle cx="12" cy="6.5" r="3.6" fill="#2f3542"/><ellipse cx="12" cy="15" rx="6" ry="7.5" fill="#fff" stroke="#2f3542" stroke-width="1.6"/><path d="M12 8v14" stroke="#2f3542" stroke-width="1.6"/><circle cx="9.3" cy="14" r="1.4" fill="#2f3542"/><circle cx="14.7" cy="17" r="1.4" fill="#2f3542"/></svg>';
-const box=(b,i,front)=>`<button class="box" style="--c:${PAL[b.c]}" data-col="${i}" ${front?`aria-label="صندوق ${b.n} خنفساء"`:'tabindex="-1" aria-hidden="true"'}><b>${b.n}</b>${front?BUG_ICON:''}</button>`;
+const box=(b,i,front)=>`<button class="box" style="--c:${PAL[b.c]}" data-col="${i}" ${front?`aria-label="${t('boxA',b.n)}"`:'tabindex="-1" aria-hidden="true"'}><b>${b.n}</b>${front?BUG_ICON:''}</button>`;
 function renderUI(){
  $('slots').style.setProperty('--sc',S.sc);setTimeout(()=>S.slots.forEach(s=>{if(s)s.isNew=false}),0);
  $('slots').innerHTML=S.slots.map(s=>`<div class="slot">${s?`<div class="box${s.isNew?' new':''}" style="--c:${PAL[s.c]}"><b>${s.left}</b></div><div class="bar"><i style="width:${s.left/s.n*100}%"></i></div>`:BUG_ICON}</div>`).join('');
@@ -282,23 +317,23 @@ $('queue').addEventListener('click',e=>{
  const b=e.target.closest('.box');if(!b||b.dataset.col==null||S.state!='play'||paused)return;
  const col=S.cols[+b.dataset.col];if(!col.length)return;
  const free=S.slots.indexOf(null);
- if(free<0){S.shk=.25;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300);hint('الخانات ممتلئة! انتظر حتى تنتهي الخنافس');return}
+ if(free<0){S.shk=.25;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300);hint(t('full'));return}
  const bx=col.shift();S.launched++;if(!canEat(bx))S.miss++;S.slots[free]={isNew:true,c:bx.c,id:bx.id,n:bx.n,left:bx.n,fly:0,cool:0,col:+b.dataset.col};S.stuck=0;
  for(let k=0;k<10;k++)S.crumbs.push({x:holeX+(rnd()-.5)*50,y:holeY+4,vx:(rnd()-.5)*120,vy:-30-rnd()*70,l:.45+rnd()*.2,c:'rgba(205,165,120,.85)',r:0,s:3+rnd()*4,dust:1});
  beep(520,.06);renderUI();hint('');
 });
 function hint(t){$('hint').textContent=t}
-function renderPU(){$('pu').innerHTML=PU.map(([id,n,,ic])=>{const on=id=='x2'&&S.x2;return`<button class="pu${pu[id]||on?'':' zero'}${on||(id=='shd'&&pu.shd&&!S.shielded)?' on':''}" data-pu="${id}" aria-label="${n}: ${pu[id]}">${ic}<b>${on?'✓':pu[id]}</b></button>`}).join('')}
+function renderPU(){$('pu').innerHTML=PU.map(([id,n,,ic])=>{const on=id=='x2'&&S.x2;return`<button class="pu${pu[id]||on?'':' zero'}${on||(id=='shd'&&pu.shd&&!S.shielded)?' on':''}" data-pu="${id}" aria-label="${t(id)}: ${pu[id]}">${ic}<b>${on?'✓':pu[id]}</b></button>`}).join('')}
 function usePU(id){pu[id]--;store.set('bf-pu',pu);renderPU()}
 $('pu').addEventListener('click',e=>{const b=e.target.closest('.pu');if(!b||S.state!='play'||paused)return;const id=b.dataset.pu;
  if(id=='x2'&&S.x2)return;
- if(!pu[id]){hint('خلصت! تلقاها في صندوق الكنز أو المتجر');beep(220,.1);return}
- if(id=='shd'){hint('الدرع يشتغل لحاله: لو علقت يعطيك خانة إضافية');return}
- if(id=='x2'){S.x2=true;usePU('x2');hint('عملات هالمرحلة ×2!');sparks(holeX,holeY-20,14,['#ffd43b','#ffc61a','#fff']);beep(880,.08);setTimeout(()=>beep(1320,.12),90);return}
+ if(!pu[id]){hint(t('none'));beep(220,.1);return}
+ if(id=='shd'){hint(t('shdInfo'));return}
+ if(id=='x2'){S.x2=true;usePU('x2');hint(t('x2on'));sparks(holeX,holeY-20,14,['#ffd43b','#ffc61a','#fff']);beep(880,.08);setTimeout(()=>beep(1320,.12),90);return}
  let k=-1;S.slots.forEach((s,i)=>{if(k<0&&s&&!s.fly&&!canEat(s))k=i});
- if(k<0){hint('المغناطيس يرجّع صندوق عالق، وما فيه صندوق عالق الحين');return}
+ if(k<0){hint(t('magNone'));return}
  const s=S.slots[k];S.cols[s.col].unshift({c:s.c,id:s.id,n:s.left});S.slots[k]=null;S.stuck=0;S.magged=true;usePU('mag');
- sparks(holeX,holeY-20,16,['#ff4757','#dfe4ea','#fff']);beep(700,.08);setTimeout(()=>beep(500,.1),80);renderUI();hint('رجّعنا الصندوق مكانه!')});
+ sparks(holeX,holeY-20,16,['#ff4757','#dfe4ea','#fff']);beep(700,.08);setTimeout(()=>beep(500,.1),80);renderUI();hint(t('magOk'))});
 function sparks(x,y,n,cols){for(let k=0;k<n;k++){const a=rnd()*7,v=120+rnd()*220;S.crumbs.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,l:.7+rnd()*.4,c:cols[k%cols.length],r:rnd()*6,s:4+rnd()*4,st:1})}}
 
 /* ---------- canvas ---------- */
@@ -359,7 +394,7 @@ function step(dt){
  }
  S.bugs=S.bugs.filter(b=>!b.dead);
  if(S.left<=0&&!S.bugs.length){win();return}
- if(S.slots.every(s=>s)&&!S.bugs.length&&S.slots.every(s=>!canEat(s))){S.stuck+=dt;if(S.stuck>.6){if(pu.shd>0&&!S.shielded){S.shielded=true;usePU('shd');S.sc++;S.slots.push(null);S.stuck=0;renderUI();sparks(holeX,holeY-20,18,['#1fc8f5','#fff','#a8e6ff']);beep(660,.1);setTimeout(()=>beep(990,.14),100);hint('الدرع أنقذك! خانة إضافية')}else lose()}}else S.stuck=0;
+ if(S.slots.every(s=>s)&&!S.bugs.length&&S.slots.every(s=>!canEat(s))){S.stuck+=dt;if(S.stuck>.6){if(pu.shd>0&&!S.shielded){S.shielded=true;usePU('shd');S.sc++;S.slots.push(null);S.stuck=0;renderUI();sparks(holeX,holeY-20,18,['#1fc8f5','#fff','#a8e6ff']);beep(660,.1);setTimeout(()=>beep(990,.14),100);hint(t('saved'))}else lose()}}else S.stuck=0;
 }
 function crumbsStep(dt){if(S.shk>0)S.shk-=dt;for(const c of S.crumbs){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=(c.pop?0:c.dust?40:300)*dt;if(c.dust){c.vx*=.95;c.s+=dt*8}c.l-=dt;c.r+=dt*8}S.crumbs=S.crumbs.filter(c=>c.l>0)}
 
@@ -437,20 +472,20 @@ function win(){S.state='win';level=Math.max(level,S.lv+1);try{localStorage.setIt
  const st=S.extra||S.shielded?1:S.magged?2:3,prev=stars[S.lv]||0;
  const gain=(5+Math.max(0,st-prev)*10+Math.floor(S.lv/10)*5)*(S.x2?2:1),gotKey=st==3&&prev<3;if(gotKey){keys++;store.set('bf-keys',keys)}
  if(st>prev){stars[S.lv]=st;store.set('bf-stars',stars)}setCoins(coins+gain);
- const tip=st<3?'حلها بدون مساعدات وتاخذ ⭐⭐⭐':'لعب ذكي!';
+ const tip=st<3?t('tipNo'):t('tipYes');
  confetti();beep(660,.1);setTimeout(()=>beep(990,.15),120);setTimeout(()=>beep(1320,.2),260);
  const nx=S.lv+1;
- setTimeout(()=>{if(nx>ALL){show(`<div class="rays"></div>${hero('happy','jump')}<h2>بطل!</h2>${starRow(st)}<p>خلصت كل المراحل الـ ${ALL}. مراحل جديدة قريباً.</p><button class="big" id="tomap">الخريطة</button>`);$('tomap').onclick=openMap;return}
- show(`<div class="rays"></div>${hero('happy','jump')}<h2>أحسنت!</h2>${starRow(st)}<p>الخنافس أكلت «${S.name}» كاملة. ${tip}</p><div class="gain"><span class="coin" id="gainN">+0</span>${S.x2?' (×2)':''}${gotKey?' &nbsp;<span class="keyi">+1</span>':''}</div><button class="big" id="next">المرحلة التالية</button>${st<3?'<button class="big alt" id="again">أعد المرحلة للنجوم</button>':''}<button class="big alt" id="tomap">الخريطة</button>`);
+ setTimeout(()=>{if(nx>ALL){show(`<div class="rays"></div>${hero('happy','jump')}<h2>${t('champ')}</h2>${starRow(st)}<p>${t('allDoneP',ALL)}</p><button class="big" id="tomap">${t('map')}</button>`);$('tomap').onclick=openMap;return}
+ show(`<div class="rays"></div>${hero('happy','jump')}<h2>${t('wellDone')}</h2>${starRow(st)}<p>${t('ate',S.name)} ${tip}</p><div class="gain"><span class="coin" id="gainN">+0</span>${S.x2?' (×2)':''}${gotKey?' &nbsp;<span class="keyi">+1</span>':''}</div><button class="big" id="next">${t('next')}</button>${st<3?`<button class="big alt" id="again">${t('again')}</button>`:''}<button class="big alt" id="tomap">${t('map')}</button>`);
  {const e=$('gainN');let v=0;const t=setInterval(()=>{v=Math.min(gain,v+Math.ceil(gain/18));e.textContent='+'+v;if(v%3==0)beep(1200+v*4,.03);if(v>=gain)clearInterval(t)},40)}
  if(st<3)$('again').onclick=()=>{hide();build(S.lv)};
  $('next').onclick=()=>{hide();build(nx)};$('tomap').onclick=openMap},900)}
 function lose(){S.state='lose';S.shk=.4;beep(300,.15);setTimeout(()=>beep(200,.3),150);
- show(`${hero('sad','wob')}<h2>علقت الخنافس!</h2><p>الخانات الثلاث فيها صناديق نايمة 💤 ما تقدر تاكل. فكّر بالترتيب!</p>${S.extra?'':'<button class="big" id="more">أضف خانة إضافية</button>'}<button class="big alt" id="retry">أعد المرحلة</button><button class="big alt" id="tomap">الخريطة</button>`);
+ show(`${hero('sad','wob')}<h2>${t('stuck')}</h2><p>${t('stuckP')}</p>${S.extra?'':`<button class="big" id="more">${t('more')}</button>`}<button class="big alt" id="retry">${t('retry')}</button><button class="big alt" id="tomap">${t('map')}</button>`);
  if(!S.extra)$('more').onclick=()=>{S.extra=true;S.sc++;S.slots.push(null);S.state='play';S.stuck=0;hide();renderUI()};
  $('retry').onclick=()=>{hide();build(S.lv)};$('tomap').onclick=openMap}
 $('pause').onclick=()=>{if(S.state!='play')return;paused=true;
- show(`<h2>إيقاف مؤقت</h2><p>المرحلة ${S.lv}</p><button class="big" id="res">متابعة</button><button class="big alt" id="rst">إعادة المرحلة</button><button class="big alt" id="home">الخريطة</button>`);
+ show(`<h2>${t('paused')}</h2><p>${t('level',S.lv)}</p><button class="big" id="res">${t('resume')}</button><button class="big alt" id="rst">${t('restart')}</button><button class="big alt" id="home">${t('map')}</button>`);
  $('res').onclick=()=>{paused=false;hide()};$('rst').onclick=()=>{paused=false;hide();build(S.lv)};$('home').onclick=openMap};
 $('spd').onclick=()=>{speed=speed>1?1:2;$('spd').classList.toggle('on',speed>1)};
 
@@ -471,11 +506,11 @@ function beep(f,d){if(!opt.sfx)return;try{audio();const o=ac.createOscillator(),
 
 /* ---------- level map: a winding trail through worlds ---------- */
 const BIOMES=[
- {n:'الغابة',pat:'grass',face:'#8a5a33',lip:'#6fd36a'},
- {n:'الصحراء',pat:'sand',face:'#c98a3e',lip:'#ffe3a0'},
- {n:'مدينة الحلوى',pat:'candy',face:'#d9669c',lip:'#fff'},
- {n:'أعماق البحر',pat:'sea',face:'#14548c',lip:'#8fe3ff'},
- {n:'الفضاء',pat:'space',face:'#2a1f66',lip:'#b9a8ff'}];
+ {n:'w0',pat:'grass',face:'#8a5a33',lip:'#6fd36a'},
+ {n:'w1',pat:'sand',face:'#c98a3e',lip:'#ffe3a0'},
+ {n:'w2',pat:'candy',face:'#d9669c',lip:'#fff'},
+ {n:'w3',pat:'sea',face:'#14548c',lip:'#8fe3ff'},
+ {n:'w4',pat:'space',face:'#2a1f66',lip:'#b9a8ff'}];
 const WORLD=20;
 const STEP=112,SKY=360,BOT=120;
 let mapTotal=0,mapH=0,mapW=0;
@@ -565,12 +600,12 @@ function drawMap(keep){
 <path class="ants" d="${done}" stroke="#2f3542" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="0.1 16"/>`;
  const sv=$('world');sv.setAttribute('viewBox',`0 0 ${mapW} ${mapH}`);sv.innerHTML=svg;
  wrap.querySelectorAll('.lv,.me,.sign').forEach(e=>e.remove());
- let h=signs.map(s=>`<div class="sign" style="left:${s.x}px;top:${s.y}px"><span>${s.n}</span><i></i></div>`).join('');
+ let h=signs.map(s=>`<div class="sign" style="left:${s.x}px;top:${s.y}px"><span>${t(s.n)}</span><i></i></div>`).join('');
  for(let i=1;i<=mapTotal;i++){const p=mpos(i),c=i<level?'done':i==level?'cur':'lock';
-  h+=`<button class="lv ${c}" style="left:${p.x}px;top:${p.y}px" data-lv="${i}" ${i>level?'disabled aria-label="المرحلة '+i+' مقفلة"':'aria-label="المرحلة '+i+'"'}>${i}${i<level?`<span class="st">${[1,2,3].map(k=>`<i${k>(stars[i]||1)?' class="o"':''}></i>`).join('')}</span>`:''}</button>`}
+  h+=`<button class="lv ${c}" style="left:${p.x}px;top:${p.y}px" data-lv="${i}" ${i>level?'disabled aria-label="'+t('locked',i)+'"':'aria-label="'+t('level',i)+'"'}>${i}${i<level?`<span class="st">${[1,2,3].map(k=>`<i${k>(stars[i]||1)?' class="o"':''}></i>`).join('')}</span>`:''}</button>`}
  const cp=mpos(Math.min(level,ALL));h+=hero('idle','me').replace('class="hero me"',`class="hero me" style="left:${cp.x}px;top:${cp.y-110}px"`);
  wrap.insertAdjacentHTML('beforeend',h);
- setCoins(coins);const pb=$('playBtn');pb.innerHTML=level>ALL?'🏆':PLAY+' '+level;pb.setAttribute('aria-label',level>ALL?'خلصت كل المراحل':'العب المرحلة '+level);
+ setCoins(coins);const pb=$('playBtn');pb.innerHTML=level>ALL?'🏆':PLAY+' '+level;pb.setAttribute('aria-label',level>ALL?t('allDone'):t('playLv',level));
  const cb=$('chestBtn');cb.textContent=Math.min(keys,3)+'/3';cb.classList.toggle('full',keys>=3);$('heroBtn').innerHTML=hero('idle');
  if(keep)sc.scrollTop=sc.scrollHeight-fromBot;
 }
@@ -579,17 +614,17 @@ const dayStr=d=>d.toLocaleDateString('en-CA');
 function dailyState(){const d=store.get('bf-daily',{last:'',streak:0}),today=dayStr(new Date()),y=new Date();y.setDate(y.getDate()-1);
  const ready=d.last!=today,next=ready?(d.last==dayStr(y)?d.streak%7+1:1):d.streak;return{d,today,ready,next}}
 function showDaily(){const{today,ready,next}=dailyState();
- show(`<h2>الهدية اليومية</h2><p>${ready?'ارجع كل يوم، والهدية تكبر لين اليوم السابع.':'استلمت هدية اليوم. ارجع بكرة!'}</p><div class="days">${DAILY.map((v,i)=>`<div class="day${i+1==next&&ready?' now':''}${i+1<next||(!ready&&i+1==next)?' got':''}">اليوم ${i+1}<b class="coin">${v}</b></div>`).join('')}</div>${ready?`<button class="big" id="claim">استلم ${DAILY[next-1]}</button>`:''}<button class="big alt" id="close">رجوع</button>`);
+ show(`<h2>${t('dailyT')}</h2><p>${ready?t('dailyP'):t('dailyGot')}</p><div class="days">${DAILY.map((v,i)=>`<div class="day${i+1==next&&ready?' now':''}${i+1<next||(!ready&&i+1==next)?' got':''}">${t('day',i+1)}<b class="coin">${v}</b></div>`).join('')}</div>${ready?`<button class="big" id="claim">${t('claim',DAILY[next-1])}</button>`:''}<button class="big alt" id="close">${t('back')}</button>`);
  if(ready)$('claim').onclick=()=>{store.set('bf-daily',{last:today,streak:next});setCoins(coins+DAILY[next-1]);beep(990,.12);dailyDot();hide()};$('close').onclick=hide}
 function dailyDot(){const b=$('dailyBtn');b.querySelector('i')?.remove();if(dailyState().ready)b.insertAdjacentHTML('beforeend','<i></i>')}
 let shopTab='bugs';
 const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" fill="#fff"/></svg>';
 function showShop(){const T={bugs:SKINS,frames:FRAMES,pu:PU}[shopTab],cur=shopTab=='bugs'?skin:frame;
- const card=([id,n,price,col])=>{if(shopTab=='pu')return`<div class="item">${col.replace('<svg','<svg width="56" height="56"')}<b>${n} · ${pu[id]}</b><button data-pu="${id}" data-p="${price}" ${coins<price?'disabled':''}>+1 <span class="coin">${price}</span></button></div>`;
+ const card=([id,n,price,col])=>{if(shopTab=='pu')return`<div class="item">${col.replace('<svg','<svg width="56" height="56"')}<b>${t(id)} · ${pu[id]}</b><button data-pu="${id}" data-p="${price}" ${coins<price?'disabled':''}>+1 <span class="coin">${price}</span></button></div>`;
   const pic=shopTab=='bugs'?hero('idle','',id):`<div class="sw" style="background:linear-gradient(${col[0]},${col[1]});box-shadow:inset 0 0 0 6px ${col[2]},inset 0 0 0 14px ${col[3]}"></div>`;
-  return`<div class="item${id==cur?' on':''}">${pic}<b>${n}</b>${id==cur?'<button class="own" disabled>✓</button>':owned.includes(id)?`<button class="own" data-use="${id}">اختر</button>`:`<button data-buy="${id}" data-p="${price}" ${coins<price?'disabled':''}><span class="coin">${price}</span></button>`}</div>`};
- show(`<h2>${shopTab=='bugs'?'الشخصيات':'المتجر'}</h2><p><span class="coin">${coins}</span></p><div class="tabs"><button id="tb" class="${shopTab=='bugs'?'on':''}" aria-label="الشخصيات">${hero('idle','',skin).replace('<svg','<svg width="28" height="28" style="vertical-align:-8px"')}</button><button id="tp" class="${shopTab=='pu'?'on':''}" aria-label="المساعدات">${PU[0][3].replace('<svg','<svg width="22" height="22"')}</button><button id="tf" class="${shopTab=='frames'?'on':''}" aria-label="البراويز"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#b8743c"/><rect x="6" y="6" width="12" height="12" rx="1" fill="#fff6ea"/></svg></button></div>
- <div class="items">${T.map(card).join('')}</div><button class="big alt" id="close">رجوع</button>`);
+  return`<div class="item${id==cur?' on':''}">${pic}<b>${t(id)}</b>${id==cur?'<button class="own" disabled>✓</button>':owned.includes(id)?`<button class="own" data-use="${id}">${t('use')}</button>`:`<button data-buy="${id}" data-p="${price}" ${coins<price?'disabled':''}><span class="coin">${price}</span></button>`}</div>`};
+ show(`<h2>${shopTab=='bugs'?t('heroes'):t('shop')}</h2><p><span class="coin">${coins}</span></p><div class="tabs"><button id="tb" class="${shopTab=='bugs'?'on':''}" aria-label="${t('heroes')}">${hero('idle','',skin).replace('<svg','<svg width="28" height="28" style="vertical-align:-8px"')}</button><button id="tp" class="${shopTab=='pu'?'on':''}" aria-label="${t('pu')}">${PU[0][3].replace('<svg','<svg width="22" height="22"')}</button><button id="tf" class="${shopTab=='frames'?'on':''}" aria-label="${t('frames')}"><svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="#b8743c"/><rect x="6" y="6" width="12" height="12" rx="1" fill="#fff6ea"/></svg></button></div>
+ <div class="items">${T.map(card).join('')}</div><button class="big alt" id="close">${t('back')}</button>`);
  $('tb').onclick=()=>{shopTab='bugs';showShop()};$('tf').onclick=()=>{shopTab='frames';showShop()};$('tp').onclick=()=>{shopTab='pu';showShop()};$('close').onclick=()=>{hide();drawMap(true)};
  $('panel').querySelectorAll('[data-buy],[data-use],[data-pu]').forEach(b=>b.onclick=()=>{
   if(b.dataset.pu){const p=+b.dataset.p;if(coins<p)return;setCoins(coins-p);pu[b.dataset.pu]++;store.set('bf-pu',pu);beep(880,.1);showShop();return}
@@ -598,14 +633,15 @@ function showShop(){const T={bugs:SKINS,frames:FRAMES,pu:PU}[shopTab],cur=shopTa
   if(shopTab=='bugs'){skin=id;store.set('bf-skin',id)}else{frame=id;store.set('bf-frame',id)}showShop()})}
 const CHEST=o=>`<svg viewBox="0 0 130 100">${o?'<g fill="#ffe066" opacity=".75"><path d="M65 52L35 0h18zM65 52L77 0h18zM65 52L5 20v14zM65 52l60-32v14z"/></g><g transform="rotate(-28 30 44)"><path d="M30 44q35-28 70 0z" fill="#c98446" stroke="#5e3314" stroke-width="4" stroke-linejoin="round"/></g><circle cx="52" cy="46" r="7" fill="#ffd43b" stroke="#b07d00" stroke-width="2"/><circle cx="72" cy="44" r="7" fill="#ffd43b" stroke="#b07d00" stroke-width="2"/><circle cx="62" cy="38" r="7" fill="#ffd43b" stroke="#b07d00" stroke-width="2"/>':'<path d="M30 50q35-30 70 0z" fill="#c98446" stroke="#5e3314" stroke-width="4" stroke-linejoin="round"/><rect x="60" y="22" width="10" height="28" fill="#e0a800"/>'}<rect x="30" y="50" width="70" height="40" rx="6" fill="#b8743c" stroke="#5e3314" stroke-width="4"/><rect x="60" y="50" width="10" height="40" fill="#e0a800"/><rect x="57" y="56" width="16" height="16" rx="3" fill="#ffd43b" stroke="#8a6200" stroke-width="3"/></svg>`;
 function showChest(){
- if(keys<3){show(`${CHEST(0)}<h2>صندوق الكنز</h2><div class="gain"><span class="keyi">${keys} / 3</span></div><p>خلّص مرحلة بـ ⭐⭐⭐ وتاخذ مفتاح. 3 مفاتيح تفتح الصندوق.</p><button class="big alt" id="close">رجوع</button>`);$('close').onclick=hide;return}
- show(`${CHEST(0)}<h2>صندوق الكنز!</h2><div class="gain"><span class="keyi">3 / 3</span></div><button class="big" id="open">افتح</button>`);
+ if(keys<3){show(`${CHEST(0)}<h2>${t('chestT')}</h2><div class="gain"><span class="keyi">${keys} / 3</span></div><p>${t('chestP')}</p><button class="big alt" id="close">${t('back')}</button>`);$('close').onclick=hide;return}
+ show(`${CHEST(0)}<h2>${t('chestT')}!</h2><div class="gain"><span class="keyi">3 / 3</span></div><button class="big" id="open">${t('open')}</button>`);
  $('open').onclick=()=>{keys-=3;store.set('bf-keys',keys);const c=60+Math.floor(Math.random()*7)*10,p=PU[Math.floor(Math.random()*3)];setCoins(coins+c);pu[p[0]]++;store.set('bf-pu',pu);
   [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.15),i*110));
-  show(`${CHEST(1)}<h2>وااو!</h2><div class="gain"><span class="coin">+${c}</span> &nbsp; ${p[3].replace('<svg','<svg width="30" height="30" style="vertical-align:-8px"')} +1</div><button class="big" id="close">حلو!</button>`);$('close').onclick=()=>{hide();drawMap(true)}}}
+  show(`${CHEST(1)}<h2>${t('wow')}</h2><div class="gain"><span class="coin">+${c}</span> &nbsp; ${p[3].replace('<svg','<svg width="30" height="30" style="vertical-align:-8px"')} +1</div><button class="big" id="close">${t('nice')}</button>`);$('close').onclick=()=>{hide();drawMap(true)}}}
 const MUS='<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="3" fill="currentColor"/><circle cx="17.5" cy="16" r="3" fill="currentColor"/></svg>';
 const SND='<svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>';
-function showSet(){show(`<h2>الإعدادات</h2><div class="tog"><button id="tMus" class="${opt.music?'on':''}" aria-pressed="${opt.music}">${MUS}موسيقى</button><button id="tSfx" class="${opt.sfx?'on':''}" aria-pressed="${opt.sfx}">${SND}أصوات</button></div><button class="big alt" id="close">رجوع</button>`);
+function showSet(){show(`<h2>${t('settings')}</h2><div class="tog"><button id="tMus" class="${opt.music?'on':''}" aria-pressed="${opt.music}">${MUS}${t('music')}</button><button id="tSfx" class="${opt.sfx?'on':''}" aria-pressed="${opt.sfx}">${SND}${t('sounds')}</button></div><button class="big" id="tLang" lang="${lang=='ar'?'en':'ar'}">🌐 ${t('langBtn')}</button><button class="big alt" id="close">${t('back')}</button>`);
+ $('tLang').onclick=()=>{lang=lang=='ar'?'en':'ar';store.set('bf-lang',lang);applyLang();if(S.L){S.name=lang=='ar'?S.L.n:S.L.e||S.L.n;$('lvl').textContent=t('level',S.lv)}hint(t('tapHint'));renderPU();if(!$('map').classList.contains('hide'))drawMap(true);showSet()};
  $('tMus').onclick=()=>{opt.music=!opt.music;store.set('bf-opt',opt);opt.music?musicOn():musicOff();showSet()};
  $('tSfx').onclick=()=>{opt.sfx=!opt.sfx;store.set('bf-opt',opt);beep(880,.08);showSet()};$('close').onclick=hide}
 $('setBtn').onclick=showSet;$('chestBtn').onclick=showChest;$('heroBtn').onclick=()=>{shopTab='bugs';showShop()};
@@ -618,9 +654,9 @@ $('playBtn').onclick=()=>play(Math.min(level,ALL));
 
 let firstVisit=true;try{firstVisit=!localStorage.getItem('bf-level')}catch(e){}
 fetch('levels.json').then(r=>r.json()).then(d=>{LEVELS=d;ALL=d.length;build(Math.min(level,ALL));openMap();
-if(firstVisit){show(`${hero('happy','jump')}<h2>وليمة الخنافس</h2><p>اضغط صندوق، وخنافسه تاكل لونها من أطراف الصورة.</p><button class="big" id="go" aria-label="يلا نبدأ">${PLAY}</button>`);$('go').onclick=()=>{hide();play(1)}}
+if(firstVisit){show(`${hero('happy','jump')}<h2>${t('title')}</h2><p>${t('intro')}</p><button class="big" id="go" aria-label="${t('go')}">${PLAY}</button>`);$('go').onclick=()=>{hide();play(1)}}
 else if(dailyState().ready)showDaily();
-requestAnimationFrame(loop)}).catch(()=>show('<h2>تعذّر التحميل</h2><p>ما قدرت أحمّل المراحل. تأكد من الإنترنت وافتح اللعبة مرة ثانية.</p>'));
+requestAnimationFrame(loop)}).catch(()=>show(`<h2>${t('loadErr')}</h2><p>${t('loadP')}</p>`));
 }
 </script>
 </body>
