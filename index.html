@@ -83,12 +83,15 @@ header{display:flex;align-items:center;gap:10px;padding:0 12px}
 #mapTop h2{margin:0;font-size:26px;line-height:1.1;color:#e0416a}
 #mapTop p{margin:0;font-size:14px;color:#5a4a6a}
 #mapBot{position:absolute;bottom:0;right:0;left:0;z-index:2;padding:0 16px calc(env(safe-area-inset-bottom) + 14px);max-width:520px;margin:0 auto}
-.lv{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:4px solid #fff;font:800 24px/1 "Baloo Bhaijaan 2",sans-serif;color:#fff;cursor:pointer;padding:0;
- background:radial-gradient(circle at 35% 30%,#8af59a,#2fb455 70%);text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:0 5px 0 #1d7a3a,0 8px 12px rgba(0,0,0,.25)}
-.lv:active{transform:translateY(3px)}
-.lv.cur{width:78px;height:78px;margin:-39px 0 0 -39px;font-size:32px;color:#6b3a00;text-shadow:0 2px 0 rgba(255,255,255,.5);background:radial-gradient(circle at 35% 30%,#fff3a0,#ffc61a 60%,#f59f00);box-shadow:0 6px 0 #b86e00,0 0 0 8px rgba(255,214,60,.35),0 10px 16px rgba(0,0,0,.3);animation:pulse 1.4s ease-in-out infinite}
-.lv.lock{background:radial-gradient(circle at 35% 30%,#f1f4f8,#b7c0cc 75%);color:#7d8796;text-shadow:none;box-shadow:0 5px 0 #8590a0;cursor:default;font-size:20px}
-.lv.done::after{content:"";position:absolute;top:-10px;left:50%;width:26px;height:26px;margin-left:-13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z' fill='%23ffd43b' stroke='%23c27c00' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.lv{position:absolute;width:74px;height:48px;margin:-24px 0 0 -37px;border-radius:50%;border:3px solid rgba(255,255,255,.85);font:800 24px/1 "Baloo Bhaijaan 2",sans-serif;color:#fff;cursor:pointer;padding:0 0 4px;
+ background:radial-gradient(ellipse at 40% 30%,#9cf7a8,#34c45c 55%,#1f9a45);text-shadow:0 2px 0 rgba(0,0,0,.25);
+ box-shadow:0 3px 0 #23914a,0 6px 0 #1c7c3d,0 9px 0 #176a33,0 12px 0 #12592a,0 20px 14px rgba(0,0,0,.35)}
+.lv:active{transform:translateY(4px)}
+.lv.cur{width:92px;height:60px;margin:-30px 0 0 -46px;font-size:32px;color:#6b3a00;text-shadow:0 2px 0 rgba(255,255,255,.5);background:radial-gradient(ellipse at 40% 30%,#fff6b0,#ffc61a 55%,#f08c00);
+ box-shadow:0 3px 0 #d98200,0 6px 0 #c47400,0 9px 0 #ad6500,0 12px 0 #965700,0 14px 0 #7f4900,0 0 0 9px rgba(255,214,60,.35),0 24px 16px rgba(0,0,0,.35);animation:pulse 1.4s ease-in-out infinite}
+.lv.lock{background:radial-gradient(ellipse at 40% 30%,#ffffff,#c9d1dc 60%,#a3aebd);color:#7d8796;text-shadow:0 1px 0 #fff;cursor:default;font-size:20px;
+ box-shadow:0 3px 0 #98a3b3,0 6px 0 #8691a2,0 9px 0 #758091,0 12px 0 #646f80,0 20px 14px rgba(0,0,0,.3)}
+.lv.done::after{content:"";position:absolute;top:-18px;left:50%;width:28px;height:28px;margin-left:-14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z' fill='%23ffd43b' stroke='%23c27c00' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
 .me{position:absolute;width:48px;height:48px;margin-left:-24px;pointer-events:none;animation:hop 1.2s ease-in-out infinite;filter:drop-shadow(0 4px 2px rgba(0,0,0,.25))}
 .sign{position:absolute;transform:translate(-50%,-100%);pointer-events:none;text-align:center}
 .sign span{display:block;background:linear-gradient(#d99a5e,#b26e35);border:3px solid #7a431c;border-radius:10px;color:#fff;font-size:15px;font-weight:800;padding:1px 12px 0;white-space:nowrap;text-shadow:0 1px 0 #6b3a17;box-shadow:0 3px 0 #5e3314}
@@ -138,21 +141,21 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 /* ---------- picture generators ---------- */
 function colors(k){return shuffle([0,1,2,3,4,5,6,7,8,11]).slice(0,k)}
 const GENS=[
- function quilt(N){const c=colors(ri(4,6)),b=ri(3,5);const m=[];for(let by=0;by<N;by+=b)for(let bx=0;bx<N;bx+=b)m.push(pick(c));const w=Math.ceil(N/b);return(x,y)=>m[Math.floor(y/b)*w+Math.floor(x/b)]},
- function rings(N){const c=colors(ri(3,5)),w=ri(2,3),h=(N-1)/2;return(x,y)=>c[Math.floor(Math.max(Math.abs(x-h),Math.abs(y-h))/w)%c.length]},
- function stripes(N){const c=colors(ri(3,5)),w=ri(2,4);return(x,y)=>c[Math.floor((x+y)/w)%c.length]},
+ function quilt(N){const f=N/20,c=colors(ri(4,6)),b=Math.max(2,Math.round(ri(3,5)*f));const m=[];for(let by=0;by<N;by+=b)for(let bx=0;bx<N;bx+=b)m.push(pick(c));const w=Math.ceil(N/b);return(x,y)=>m[Math.floor(y/b)*w+Math.floor(x/b)]},
+ function rings(N){const c=colors(ri(3,5)),w=Math.max(1,Math.round(ri(2,3)*N/20)),h=(N-1)/2;return(x,y)=>c[Math.floor(Math.max(Math.abs(x-h),Math.abs(y-h))/w)%c.length]},
+ function stripes(N){const c=colors(ri(3,5)),w=Math.max(1,Math.round(ri(2,4)*N/20));return(x,y)=>c[Math.floor((x+y)/w)%c.length]},
  function heart(N){const [bg,h,r]=colors(3);return(x,y)=>{const X=(x-(N-1)/2)/(N*.36),Y=-(y-N*.46)/(N*.36);const a=X*X+Y*Y-1,v=a*a*a-X*X*Y*Y*Y;return v<=0?h:(v<.08&&Y>-1.1?r:bg)}},
  function sun(N){const h=(N-1)/2;return(x,y)=>{const dx=x-h,dy=y-h,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx);if(d<N*.24)return 2;if(d<N*.46&&Math.cos(a*8)>.55)return 1;return y>N*.82?3:4}},
- function mushroom(N){const h=(N-1)/2;return(x,y)=>{const dx=x-h,cy=N*.52;if(y<cy&&Math.hypot(dx/(N*.44),(y-cy)/(N*.42))<1)return(Math.hypot(dx%5,(y%5)-2)<1.3&&y>N*.18)?9:0;if(y>=cy&&y<N*.88&&Math.abs(dx)<N*.15)return 9;return y>=N*.88?3:4}},
+ function mushroom(N){const h=(N-1)/2;return(x,y)=>{const dx=x-h,cy=N*.52;if(y<cy&&Math.hypot(dx/(N*.44),(y-cy)/(N*.42))<1){const m=5*N/20;return(Math.hypot(dx%m,(y%m)-2*N/20)<1.3*N/20&&y>N*.18)?9:0};if(y>=cy&&y<N*.88&&Math.abs(dx)<N*.15)return 9;return y>=N*.88?3:4}},
  function waves(N){const c=colors(ri(3,5));return(x,y)=>c[Math.floor((y+Math.sin(x/N*Math.PI*2)*N*.12+N)/(N/c.length))%c.length]},
- function diamond(N){const c=colors(ri(3,4)),h=(N-1)/2,w=ri(2,3);return(x,y)=>c[Math.floor((Math.abs(x-h)+Math.abs(y-h))/w)%c.length]},
- function fish(N){const h=(N-1)/2;return(x,y)=>{const X=(x-N*.42)/(N*.32),Y=(y-h)/(N*.22);if(X*X+Y*Y<1){if(Math.hypot(x-N*.6,y-h*.85)<N*.05)return 10;return Math.floor(x/3)%2?1:2}if(x<N*.2&&x>N*.04&&Math.abs(y-h)<(N*.2-x)*1.1)return 1;return y>N*.85?11:4}}
+ function diamond(N){const c=colors(ri(3,4)),h=(N-1)/2,w=Math.max(1,Math.round(ri(2,3)*N/20));return(x,y)=>c[Math.floor((Math.abs(x-h)+Math.abs(y-h))/w)%c.length]},
+ function fish(N){const h=(N-1)/2;return(x,y)=>{const X=(x-N*.42)/(N*.32),Y=(y-h)/(N*.22);if(X*X+Y*Y<1){if(Math.hypot(x-N*.6,y-h*.85)<N*.05)return 10;return Math.floor(x/(3*N/20))%2?1:2}if(x<N*.2&&x>N*.04&&Math.abs(y-h)<(N*.2-x)*1.1)return 1;return y>N*.85?11:4}}
 ];
 
 /* ---------- level setup ---------- */
 function build(lv){
  seed=lv*7919+13;
- const N=Math.min(14+Math.floor(lv*1.2),30);
+ const N=Math.min(24+Math.floor(lv*1.6),56);
  const g=GENS[(lv-1)%GENS.length](N);
  const grid=new Int8Array(N*N);
  for(let y=0;y<N;y++)for(let x=0;x<N;x++)grid[y*N+x]=g(x,y);
@@ -224,7 +227,7 @@ function step(dt){
    const t=target(s.c);
    if(t>=0){S.res[t]=1;s.fly++;const x=t%S.N,y=t/S.N|0;
     S.bugs.push({si,c:s.c,t,x:holeX+(rnd()-.5)*20,y:holeY,tx:ox+(x+.5)*cell,ty:oy+(y+.5)*cell,ph:0,sp:260+rnd()*80,w:rnd()*6});
-    s.cool=.07}
+    s.cool=.07*Math.min(1,28/S.N)}
    else s.cool=.15;
   }
  });
@@ -268,11 +271,11 @@ function draw(){
  c.fillStyle='#6b3a17';rr(c,ox-4,oy-4,bw+8,bw+8,8);c.fill();
  c.drawImage(cloth,ox,oy,bw,bw);
  // pixels as glossy blocks
- const gap=cell>9?1.2:.6,hl=Math.max(1,cell*.2),sh=Math.max(1,cell*.18);
+ const gap=cell>9?1.2:cell>5?.6:.3,hl=Math.max(1,cell*.2),sh=Math.max(1,cell*.18);
  for(let i=0;i<N*N;i++){const v=g[i];if(v<0)continue;const x=ox+(i%N)*cell+gap/2,y=oy+(i/N|0)*cell+gap/2,s=cell-gap;
   c.fillStyle=PAL[v];c.fillRect(x,y,s,s);
-  if(cell>6){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x,y,s,hl);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x,y+s-sh,s,sh);
-   if(cell>12){c.fillStyle='rgba(255,255,255,.55)';c.fillRect(x+s*.18,y+s*.3,s*.16,s*.16)}}
+  if(cell>3.5){c.fillStyle='rgba(255,255,255,.35)';c.fillRect(x,y,s,hl);c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x,y+s-sh,s,sh);
+   if(cell>9){c.fillStyle='rgba(255,255,255,.55)';c.fillRect(x+s*.18,y+s*.3,s*.16,s*.16)}}
  }
  c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=2;c.strokeRect(ox-1,oy-1,bw+2,bw+2);
  for(const k of S.crumbs){c.save();c.globalAlpha=Math.max(0,Math.min(1,k.l*2));c.translate(k.x,k.y);c.rotate(k.r);c.fillStyle=k.c;c.fillRect(-k.s,-k.s,k.s*2,k.s*2);c.restore()}
@@ -326,10 +329,10 @@ function beep(f,d){try{ac??=new (window.AudioContext||window.webkitAudioContext)
 
 /* ---------- level map: a winding trail through worlds ---------- */
 const BIOMES=[
- {n:'التربة',pat:'soil',edge:'#5e341a'},
- {n:'الغابة',pat:'grass',edge:'#2f8a35'},
- {n:'المطبخ',pat:'tile',edge:'#8fb6d4'},
- {n:'الشاطئ',pat:'sand',edge:'#d6a952'}];
+ {n:'التربة',pat:'soil',edge:'#5e341a',face:'#5a321a',lip:'#8e5a36'},
+ {n:'الغابة',pat:'grass',edge:'#2f8a35',face:'#8a5a33',lip:'#6fd36a'},
+ {n:'المطبخ',pat:'tile',edge:'#8fb6d4',face:'#e0a96d',lip:'#fff'},
+ {n:'الشاطئ',pat:'sand',edge:'#d6a952',face:'#c99a4e',lip:'#fff0c4'}];
 const ME='<svg class="me" viewBox="0 0 24 24">'+BUG_ICON.slice(BUG_ICON.indexOf('>')+1,-6).replace('fill="#fff"','fill="#ff4757"')+'</svg>';
 const STEP=112,SKY=360,BOT=120;
 let mapTotal=0,mapH=0,mapW=0;
@@ -337,12 +340,12 @@ const mpos=i=>({x:Math.round(mapW*(.5+.3*Math.sin(i*.95))),y:mapH-BOT-(i-1)*STEP
 function mrand(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
 const DECOR={
  soil:(x,y,r)=>{const t=r();
-  if(t<.35){const w=10+r()*12;return`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.65}" fill="#a3917f"/><ellipse cx="${x-w*.25}" cy="${y-w*.2}" rx="${w*.45}" ry="${w*.25}" fill="#c9b9a7"/>`}
+  if(t<.35){const w=10+r()*12;return`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.65}" fill="url(#stone)"/><ellipse cx="${x+3}" cy="${y+w*.6}" rx="${w}" ry="${w*.25}" fill="rgba(0,0,0,.2)"/>`}
   if(t<.6){const w=26+r()*16;return`<ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.55}" fill="#4f2b15"/><ellipse cx="${x-6}" cy="${y+3}" rx="5" ry="3.4" fill="#fff6e8"/><ellipse cx="${x+5}" cy="${y+4}" rx="5" ry="3.4" fill="#fff6e8"/><ellipse cx="${x}" cy="${y-2}" rx="5" ry="3.4" fill="#fff"/>`}
   if(t<.8)return`<path d="M${x} ${y-30}c-10 12 12 18 0 32s8 18 4 30" stroke="#5a3218" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   return`<rect x="${x-3}" y="${y-2}" width="6" height="12" rx="2" fill="#fff1dc"/><path d="M${x-12} ${y}a12 10 0 0 1 24 0z" fill="#ff4757"/><circle cx="${x-4}" cy="${y-5}" r="2" fill="#fff"/><circle cx="${x+5}" cy="${y-3}" r="1.6" fill="#fff"/>`},
  grass:(x,y,r)=>{const t=r();
-  if(t<.45){const s=.8+r()*.6;return`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="30" rx="26" ry="7" fill="rgba(0,0,0,.15)"/><rect x="-5" y="2" width="10" height="28" rx="3" fill="#8a5a33"/><circle cx="-14" cy="-4" r="17" fill="#23802f"/><circle cx="14" cy="-4" r="17" fill="#23802f"/><circle cx="0" cy="-18" r="20" fill="#2f9a3c"/><circle cx="-6" cy="-24" r="8" fill="#4cbd55"/></g>`}
+  if(t<.45){const s=.8+r()*.6;return`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="6" cy="30" rx="30" ry="8" fill="rgba(0,0,0,.22)"/><rect x="-5" y="0" width="10" height="30" rx="3" fill="url(#trunk)"/><circle cx="-14" cy="-2" r="17" fill="url(#leaf)"/><circle cx="14" cy="-2" r="17" fill="url(#leaf)"/><circle cx="0" cy="-18" r="21" fill="url(#leaf)"/><ellipse cx="-8" cy="-27" rx="7" ry="4" fill="#fff" opacity=".25"/></g>`}
   if(t<.7)return`<circle cx="${x-10}" cy="${y}" r="11" fill="#2f9a3c"/><circle cx="${x+10}" cy="${y}" r="11" fill="#2f9a3c"/><circle cx="${x}" cy="${y-7}" r="12" fill="#3fae49"/><circle cx="${x+4}" cy="${y-9}" r="3" fill="#ff4757"/>`;
   const c=['#fff','#ffd32a','#ff5fb0','#9c55f2'][Math.floor(r()*4)];
   return[0,1,2,3,4].map(k=>`<circle cx="${(x+Math.cos(k*1.256)*5).toFixed(1)}" cy="${(y+Math.sin(k*1.256)*5).toFixed(1)}" r="4" fill="${c}"/>`).join('')+`<circle cx="${x}" cy="${y}" r="3" fill="#ffb400"/>`},
@@ -367,6 +370,12 @@ function drawMap(keep){
  let all='',done='';for(let i=0;i<=mapTotal;i++){const d=seg(i);all+=d;if(i<level)done+=d}
  // world bands
  const bands=mapTotal/10;let svg=`<defs>
+<linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient>
+<linearGradient id="cliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+<linearGradient id="road" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3d39c"/><stop offset="1" stop-color="#dcae6c"/></linearGradient>
+<radialGradient id="leaf" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#7fe07a"/><stop offset=".55" stop-color="#2f9a3c"/><stop offset="1" stop-color="#1b6a28"/></radialGradient>
+<radialGradient id="stone" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e6ddd2"/><stop offset=".6" stop-color="#a3917f"/><stop offset="1" stop-color="#76665a"/></radialGradient>
+<linearGradient id="trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a97447"/><stop offset="1" stop-color="#6a4221"/></linearGradient>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3aa8f5"/><stop offset="1" stop-color="#bfeaff"/></linearGradient>
 <pattern id="soil" width="70" height="70" patternUnits="userSpaceOnUse"><rect width="70" height="70" fill="#7b4a2b"/><circle cx="10" cy="12" r="2.4" fill="#68391f"/><circle cx="44" cy="30" r="3" fill="#8e5a36"/><circle cx="26" cy="56" r="1.8" fill="#5e331b"/><circle cx="60" cy="8" r="1.6" fill="#9a6640"/><circle cx="58" cy="58" r="2.2" fill="#68391f"/></pattern>
 <pattern id="grass" width="48" height="40" patternUnits="userSpaceOnUse"><rect width="48" height="40" fill="#5cbf4f"/><path d="M6 22l2-7 2 7M28 10l2-7 2 7M38 34l2-6 2 6M16 38l2-6 2 6" stroke="#49a83f" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M20 18l2-6 2 6" stroke="#79d46a" stroke-width="2" fill="none" stroke-linecap="round"/></pattern>
@@ -384,16 +393,24 @@ function drawMap(keep){
  for(let k=bands-1;k>=0;k--){
   const B=BIOMES[k%BIOMES.length],yTop=mpos(10*k+10).y-STEP*.55,yBot=k?mpos(10*k+1).y+STEP*.5+30:mapH;
   let d=`M0 ${yBot}V${yTop}`;for(let x=0;x<=mapW+20;x+=20)d+=`L${x} ${(yTop+Math.sin(x/mapW*Math.PI*4+k)*9).toFixed(1)}`;d+=`V${yBot}Z`;
-  svg+=`<path d="${d}" fill="url(#${B.pat})" stroke="${B.edge}" stroke-width="5"/>`;
+  svg+=`<path d="${d}" fill="url(#${B.pat})"/><path d="${d}" fill="url(#shade)"/>`;
+  if(k<bands-1){const U=BIOMES[(k+1)%BIOMES.length],wy=x=>(yTop+Math.sin(x/mapW*Math.PI*4+k)*9).toFixed(1);
+   let f=`M0 ${wy(0)}`;for(let x=20;x<=mapW+20;x+=20)f+=`L${x} ${wy(x)}`;for(let x=mapW+20;x>=0;x-=20)f+=`L${x} ${(wy(x)-24).toFixed(1)}`;f+='Z';
+   let rim=`M0 ${(wy(0)-24).toFixed(1)}`;for(let x=20;x<=mapW+20;x+=20)rim+=`L${x} ${(wy(x)-24).toFixed(1)}`;
+   svg+=`<path d="${f}" fill="${U.face}"/><path d="${f}" fill="url(#cliff)"/><path d="${rim}" stroke="${U.lip}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+   for(let x=10;x<mapW;x+=34)svg+=`<path d="M${x} ${(wy(x)-20).toFixed(1)}v14" stroke="rgba(0,0,0,.15)" stroke-width="3" stroke-linecap="round"/>`}
   const r=mrand(1000+k*97);let placed=0;
   for(let t=0;t<120&&placed<16;t++){const x=r()*mapW,y=yTop+30+r()*(yBot-yTop-60);
    if(pts.some(p=>Math.hypot(p.x-x,p.y-y)<62))continue;placed++;svg+=DECOR[B.pat](Math.round(x),Math.round(y),r)}
   const p1=mpos(10*k+1);signs.push({x:p1.x<mapW/2?Math.min(mapW-60,p1.x+110):Math.max(60,p1.x-110),y:p1.y+10,n:B.n});
  }
  // the trail
- svg+=`<path d="${all}" stroke="rgba(0,0,0,.18)" stroke-width="40" fill="none" stroke-linecap="round" transform="translate(0 6)"/>
-<path d="${all}" stroke="#a8743f" stroke-width="40" fill="none" stroke-linecap="round"/>
-<path d="${all}" stroke="#e9c48a" stroke-width="30" fill="none" stroke-linecap="round"/>
+ svg+=`<path d="${all}" stroke="rgba(0,0,0,.22)" stroke-width="44" fill="none" stroke-linecap="round" transform="translate(4 16)"/>
+<path d="${all}" stroke="#6e4521" stroke-width="40" fill="none" stroke-linecap="round" transform="translate(0 11)"/>
+<path d="${all}" stroke="#8b5a2c" stroke-width="40" fill="none" stroke-linecap="round" transform="translate(0 6)"/>
+<path d="${all}" stroke="#b98447" stroke-width="40" fill="none" stroke-linecap="round"/>
+<path d="${all}" stroke="url(#road)" stroke-width="31" fill="none" stroke-linecap="round"/>
+<path d="${all}" stroke="#fbe3b4" stroke-width="6" fill="none" stroke-linecap="round" opacity=".55" transform="translate(-6 -3)"/>
 <path d="${all}" stroke="#d6a866" stroke-width="3" fill="none" stroke-dasharray="3 22" stroke-linecap="round"/>
 <path d="${done}" stroke="#ffe9a8" stroke-width="16" fill="none" stroke-linecap="round" opacity=".9"/>
 <path class="ants" d="${done}" stroke="#2f3542" stroke-width="6" fill="none" stroke-linecap="round" stroke-dasharray="0.1 16"/>`;
@@ -402,7 +419,7 @@ function drawMap(keep){
  let h=signs.map(s=>`<div class="sign" style="left:${s.x}px;top:${s.y}px"><span>${s.n}</span><i></i></div>`).join('');
  for(let i=1;i<=mapTotal;i++){const p=mpos(i),c=i<level?'done':i==level?'cur':'lock';
   h+=`<button class="lv ${c}" style="left:${p.x}px;top:${p.y}px" data-lv="${i}" ${i>level?'disabled aria-label="المرحلة '+i+' مقفلة"':'aria-label="المرحلة '+i+'"'}>${i}</button>`}
- const cp=mpos(level);h+=ME.replace('class="me"',`class="me" style="left:${cp.x}px;top:${cp.y-96}px"`);
+ const cp=mpos(level);h+=ME.replace('class="me"',`class="me" style="left:${cp.x}px;top:${cp.y-104}px"`);
  wrap.insertAdjacentHTML('beforeend',h);
  $('mapInfo').textContent=level>1?`أنهيت ${level-1} ${level-1==1?'مرحلة':level-1<11?'مراحل':'مرحلة'}`:'اتبع الطريق مرحلة مرحلة';
  $('playBtn').textContent='العب المرحلة '+level;
