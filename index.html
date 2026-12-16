@@ -126,7 +126,8 @@ header{display:flex;align-items:center;gap:10px;padding:0 12px}
 
 <script>
 {
-const PAL=['#ff4757','#ff9f1a','#ffd32a','#2ed573','#1fc8f5','#3b5bfd','#9c55f2','#ff5fb0','#a0612f','#ffffff','#2f3542','#00c2a0','#ffc8a2','#a8e6ff','#a4b0be','#1f8a45'];
+const PAL=['#ff4757','#ff9f1a','#ffd32a','#2ed573','#1fc8f5','#3b5bfd','#9c55f2','#ff5fb0','#a0612f','#ffffff','#2f3542','#00c2a0','#ffc8a2','#a8e6ff','#a4b0be','#1f8a45','#9b1d2a','#b8f03c','#1e2a78','#f5d98f','#d4b8ff','#ffc2dc','#5c3317','#b6f5d8'];
+let LEVELS=[],ALL=0;
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 let S={};let speed=1,paused=false,level=1;
@@ -138,94 +139,15 @@ const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
 const pick=a=>a[Math.floor(rnd()*a.length)];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-/* ---------- pixel-art pictures (color-by-number style) ---------- */
-// palette: 0 red 1 orange 2 yellow 3 green 4 cyan 5 blue 6 purple 7 pink 8 brown 9 white 10 dark 11 teal 12 peach 13 sky 14 grey 15 leaf
-const PRGB=PAL.map(h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)));
-const ARTS=[
- ['فراولة',D=>{D.bg(13);D.rect(.47,.1,.06,.16,15);D.ell(.5,.55,.3,.3,0);D.poly([.2,.52,.8,.52,.5,.92],0);
-  for(const[x,y]of[[.38,.45],[.5,.42],[.62,.45],[.44,.58],[.56,.58],[.5,.72],[.36,.62],[.64,.62]])D.circ(x,y,.025,2);
-  D.poly([.5,.3,.26,.22,.4,.36,.5,.24,.6,.36,.74,.22],3);D.ell(.38,.4,.05,.08,9,-.5)}],
- ['دعسوقة',D=>{D.bg(13);D.ell(.5,.62,.46,.28,3,-.35);D.line([.1,.85,.9,.4],15,.03);D.circ(.5,.3,.14,10);D.circ(.5,.56,.28,0);D.rect(.485,.3,.03,.54,10);
-  for(const[x,y]of[[.38,.48],[.62,.48],[.34,.64],[.66,.64],[.42,.76],[.58,.76]])D.circ(x,y,.055,10);D.circ(.44,.25,.035,9);D.circ(.56,.25,.035,9);D.line([.42,.18,.36,.06],10,.025);D.line([.58,.18,.64,.06],10,.025)}],
- ['كب كيك',D=>{D.bg(13);D.poly([.24,.55,.76,.55,.68,.9,.32,.9],4);for(const x of[.36,.46,.56,.64])D.line([x,.56,x-.02,.89],5,.025);
-  D.circ(.33,.5,.14,7);D.circ(.67,.5,.14,7);D.circ(.5,.4,.19,7);D.circ(.5,.18,.07,0);D.line([.5,.12,.56,.04],15,.02);
-  for(const[x,y,c]of[[.4,.38,2],[.58,.34,3],[.5,.48,9],[.32,.52,2],[.66,.5,4],[.45,.28,9]])D.rect(x-.02,y-.012,.04,.024,c)}],
- ['بيت',D=>{D.bg(13);D.circ(.14,.14,.08,2);D.rect(0,.8,1,.2,3);D.rect(.2,.46,.48,.38,2);D.poly([.14,.48,.44,.18,.74,.48],0);D.rect(.38,.62,.13,.22,8,.02);
-  D.rect(.25,.52,.1,.1,4);D.rect(.55,.52,.1,.1,4);D.rect(.6,.24,.06,.14,14);D.rect(.79,.56,.06,.26,8);D.circ(.82,.48,.13,15);D.circ(.47,.73,.012,2)}],
- ['صاروخ',D=>{D.bg(5);for(const[x,y]of[[.1,.1],[.85,.15],[.2,.7],[.8,.6],[.15,.4],[.9,.85],[.7,.08]])D.circ(x,y,.02,9);
-  D.poly([.4,.78,.5,.98,.6,.78],1);D.poly([.44,.78,.5,.9,.56,.78],2);D.poly([.34,.56,.22,.8,.38,.74],0);D.poly([.66,.56,.78,.8,.62,.74],0);
-  D.ell(.5,.48,.16,.34,9);D.poly([.38,.26,.5,.08,.62,.26],0);D.circ(.5,.42,.085,10);D.circ(.5,.42,.06,4);D.rect(.36,.7,.28,.06,0)}],
- ['آيس كريم',D=>{D.bg(13);D.poly([.3,.5,.7,.5,.5,.94],1);D.line([.38,.56,.56,.8],8,.02);D.line([.62,.56,.44,.8],8,.02);
-  D.circ(.5,.48,.19,8);D.circ(.5,.3,.17,7);D.circ(.5,.12,.06,0);D.circ(.44,.26,.03,9);D.ell(.42,.44,.05,.03,9)}],
- ['زهرة',D=>{D.bg(9);D.line([.5,.32,.5,.72],15,.035);D.ell(.38,.6,.1,.05,3,.5);D.ell(.62,.54,.1,.05,3,-.5);D.poly([.3,.7,.7,.7,.64,.94,.36,.94],1);D.rect(.27,.68,.46,.07,8);
-  for(let k=0;k<6;k++)D.circ(.5+Math.cos(k*1.047)*.13,.3+Math.sin(k*1.047)*.13,.09,7);D.circ(.5,.3,.08,2)}],
- ['سمكة',D=>{D.bg(13);D.rect(0,.86,1,.14,2);for(const x of[.12,.2,.84])D.line([x,.88,x+.03,.7,x,.56],3,.03);
-  D.poly([.68,.48,.9,.3,.9,.66],1);D.ell(.46,.48,.27,.18,1);D.ell(.42,.48,.05,.15,9);D.ell(.56,.48,.04,.13,9);D.circ(.3,.44,.05,9);D.circ(.29,.44,.025,10);
-  D.poly([.44,.32,.56,.22,.6,.34],0);for(const[x,y,r]of[[.2,.25,.03],[.16,.14,.02],[.24,.08,.015]])D.circ(x,y,r,9)}],
- ['سلحفاة',D=>{D.bg(13);D.rect(0,.78,1,.22,3);D.ell(.3,.74,.06,.05,11);D.ell(.68,.74,.06,.05,11);D.circ(.84,.56,.09,11);D.circ(.86,.53,.02,10);D.poly([.18,.6,.08,.66,.2,.66],11);
-  D.ell(.5,.58,.32,.2,15);D.rect(.18,.58,.64,.1,15);for(const[x,y]of[[.4,.5],[.6,.5],[.5,.42],[.3,.6],[.7,.6],[.5,.6]])D.circ(x,y,.055,3);D.rect(.18,.66,.64,.04,2)}],
- ['قوس قزح',D=>{D.bg(13);const c=[0,1,2,3,4,6];c.forEach((k,i)=>D.circ(.5,.86,.46-i*.065,k));D.circ(.5,.86,.07,13);D.rect(0,.86,1,.14,13);
-  for(const x of[.12,.88]){D.circ(x-.06,.84,.08,9);D.circ(x+.06,.84,.08,9);D.circ(x,.78,.1,9);D.rect(x-.14,.84,.28,.08,9)}D.circ(.85,.15,.07,2)}],
- ['تفاحة',D=>{D.bg(2);D.circ(.38,.56,.25,0);D.circ(.62,.56,.25,0);D.circ(.5,.72,.2,0);D.rect(.48,.16,.05,.2,8);D.ell(.62,.22,.12,.06,3,-.5);D.ell(.33,.48,.05,.1,9,.3)}],
- ['فراشة',D=>{D.bg(13);D.ell(.3,.36,.2,.15,6,-.6);D.ell(.7,.36,.2,.15,6,.6);D.ell(.34,.64,.14,.12,7,.5);D.ell(.66,.64,.14,.12,7,-.5);
-  for(const[x,y,c]of[[.27,.33,2],[.73,.33,2],[.34,.66,9],[.66,.66,9]])D.circ(x,y,.05,c);D.ell(.5,.52,.045,.26,10);D.line([.48,.28,.4,.12],10,.02);D.line([.52,.28,.6,.12],10,.02)}],
- ['بيت الفطر',D=>{D.bg(13);D.rect(0,.84,1,.16,3);D.rect(.36,.46,.28,.4,12,.04);D.rect(.45,.64,.1,.22,8,.04);D.circ(.42,.56,.035,4);D.circ(.58,.56,.035,4);
-  D.ell(.5,.46,.4,.26,0);D.rect(.08,.46,.84,.06,0);for(const[x,y,r]of[[.34,.34,.06],[.56,.28,.07],[.74,.4,.05],[.2,.44,.035]])D.circ(x,y,r,9);for(const x of[.12,.88])D.circ(x,.84,.05,7)}],
- ['قارب',D=>{D.bg(13);D.circ(.82,.16,.08,2);D.rect(0,.72,1,.28,5);for(const y of[.8,.9])D.line([.05,y,.2,y-.02,.35,y],4,.025);D.line([.6,.86,.75,.84,.9,.86],4,.025);
-  D.poly([.18,.62,.84,.62,.72,.78,.28,.78],8);D.rect(.49,.14,.03,.48,10);D.poly([.47,.16,.47,.58,.2,.58],9);D.poly([.53,.2,.53,.58,.78,.58],0);D.rect(.52,.12,.1,.05,2)}],
- ['بومة',D=>{D.bg(6);D.circ(.82,.16,.09,2);D.rect(0,.82,1,.06,8);D.poly([.28,.3,.3,.1,.42,.24],8);D.poly([.72,.3,.7,.1,.58,.24],8);D.ell(.5,.52,.27,.33,8);D.ell(.5,.62,.17,.2,12);
-  D.circ(.39,.38,.1,9);D.circ(.61,.38,.1,9);D.circ(.4,.39,.05,10);D.circ(.6,.39,.05,10);D.poly([.46,.46,.54,.46,.5,.54],1);D.ell(.42,.84,.05,.03,1);D.ell(.58,.84,.05,.03,1)}],
- ['كرز',D=>{D.bg(2);D.line([.32,.66,.42,.3,.56,.14],15,.03);D.line([.66,.62,.6,.3,.56,.14],15,.03);D.ell(.66,.18,.13,.06,3,-.3);
-  D.circ(.32,.68,.17,0);D.circ(.68,.64,.17,0);D.ell(.26,.62,.035,.06,9,.4);D.ell(.62,.58,.035,.06,9,.4)}],
- ['رجل الثلج',D=>{D.bg(13);for(const[x,y]of[[.1,.1],[.3,.2],[.8,.12],[.9,.4],[.15,.5]])D.circ(x,y,.02,9);D.rect(0,.84,1,.16,9);
-  D.circ(.5,.7,.22,9);D.circ(.5,.38,.15,9);D.rect(.34,.5,.32,.06,0);D.rect(.56,.5,.06,.16,0);D.rect(.38,.12,.24,.14,10);D.rect(.32,.24,.36,.04,10);
-  D.circ(.45,.36,.02,10);D.circ(.55,.36,.02,10);D.poly([.5,.39,.62,.42,.5,.43],1);for(const y of[.64,.72,.8])D.circ(.5,y,.025,10);D.line([.3,.64,.14,.5],8,.025);D.line([.7,.64,.86,.5],8,.025)}],
- ['بالون',D=>{D.bg(13);D.circ(.36,.36,.17,0);D.circ(.64,.36,.17,0);D.poly([.2,.42,.8,.42,.5,.74],0);D.ell(.32,.3,.05,.07,9,.4);D.line([.5,.74,.46,.84,.54,.92,.5,.98],10,.015);
-  for(const[x,y]of[[.14,.82],[.86,.76]]){D.circ(x-.05,y,.06,9);D.circ(x+.05,y,.06,9);D.circ(x,y-.05,.07,9)}}],
- ['نحلة',D=>{D.bg(13);D.ell(.42,.3,.13,.17,9,-.4);D.ell(.6,.3,.13,.17,9,.4);D.poly([.76,.54,.9,.56,.76,.6],10);D.ell(.5,.56,.28,.19,2);
-  D.rect(.42,.38,.07,.36,10);D.rect(.56,.38,.07,.36,10);D.circ(.24,.52,.11,10);D.circ(.21,.49,.03,9);D.line([.22,.42,.16,.3],10,.02);D.line([.27,.42,.3,.3],10,.02)}],
- ['بيتزا',D=>{D.bg(13);D.poly([.18,.22,.82,.22,.5,.92],2);D.rect(.14,.14,.72,.11,1,.05);
-  for(const[x,y]of[[.38,.34],[.6,.36],[.5,.52],[.44,.68],[.58,.62]])D.circ(x,y,.06,0);for(const[x,y]of[[.3,.3],[.68,.3],[.52,.42]])D.circ(x,y,.02,10);D.ell(.4,.52,.03,.02,3);D.ell(.62,.5,.03,.02,3)}],
-];
-function paint(N,draw,flip){
- const S=N*4,k=document.createElement('canvas');k.width=k.height=S;const c=k.getContext('2d');
- if(flip){c.translate(S,0);c.scale(-1,1)}
- const u=v=>v*S,fill=i=>{c.fillStyle=PAL[i]};let bg=13;
- const D={
-  bg:i=>{bg=i;fill(i);c.fillRect(0,0,S,S)},
-  rect:(x,y,w,h,i,r=0)=>{fill(i);c.beginPath();if(r&&c.roundRect)c.roundRect(u(x),u(y),u(w),u(h),u(r));else c.rect(u(x),u(y),u(w),u(h));c.fill()},
-  circ:(x,y,r,i)=>{fill(i);c.beginPath();c.arc(u(x),u(y),Math.max(u(r),2),0,7);c.fill()},
-  ell:(x,y,rx,ry,i,a=0)=>{fill(i);c.beginPath();c.ellipse(u(x),u(y),u(rx),u(ry),a,0,7);c.fill()},
-  poly:(p,i)=>{fill(i);c.beginPath();for(let j=0;j<p.length;j+=2)c[j?'lineTo':'moveTo'](u(p[j]),u(p[j+1]));c.closePath();c.fill()},
-  line:(p,i,w)=>{c.strokeStyle=PAL[i];c.lineWidth=Math.max(u(w),3);c.lineCap=c.lineJoin='round';c.beginPath();for(let j=0;j<p.length;j+=2)c[j?'lineTo':'moveTo'](u(p[j]),u(p[j+1]));c.stroke()}
- };
- draw(D);
- const d=c.getImageData(0,0,S,S).data,g=new Int8Array(N*N);
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const o=((y*4+2)*S+x*4+2)*4;let b=0,bd=1e9;
-  for(let i=0;i<PRGB.length;i++){const p=PRGB[i],e=(p[0]-d[o])**2+(p[1]-d[o+1])**2+(p[2]-d[o+2])**2;if(e<bd){bd=e;b=i}}g[y*N+x]=b}
- // dark outline where the picture meets the background
- const out=g.slice();
- for(let i=0;i<N*N;i++){if(g[i]==bg||g[i]==10)continue;const x=i%N,y=i/N|0;
-  if((x>0&&g[i-1]==bg)||(x<N-1&&g[i+1]==bg)||(y>0&&g[i-N]==bg)||(y<N-1&&g[i+N]==bg))out[i]=10}
- return out;
-}
-
 /* ---------- level setup ---------- */
+// Levels come from levels.json (made by tools/gen.js): picture as run-length letters, boxes per column.
+function decode(t,N){const g=new Int8Array(N*N);let i=0;for(const m of t.matchAll(/([A-X])(\d*)/g)){const n=m[2]?+m[2]:1;g.fill(m[1].charCodeAt(0)-65,i,i+n);i+=n}return g}
 function build(lv){
  seed=lv*7919+13;
- const N=Math.min(24+Math.floor(lv*1.6),56);
- const A=ARTS[(lv-1)%ARTS.length];
- const grid=paint(N,A[1],Math.floor((lv-1)/ARTS.length)%2==1);
- const dep=new Int16Array(N*N).fill(-1),q=[];
- for(let i=0;i<N*N;i++){const x=i%N,y=i/N|0;if(!x||!y||x==N-1||y==N-1){dep[i]=0;q.push(i)}}
- for(let k=0;k<q.length;k++){const i=q[k],x=i%N,y=i/N|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const j=Y*N+X;if(dep[j]<0){dep[j]=dep[i]+1;q.push(j)}}}
- const by={};for(let i=0;i<N*N;i++)(by[grid[i]]??=[]).push(i);
- const chunks=[];const lo=Math.max(6,Math.round(N*.7)),hi=Math.round(N*2.4);
- for(const c in by){const cells=by[c].sort((a,b)=>dep[a]-dep[b]);let k=0;while(k<cells.length){let n=ri(lo,hi);if(cells.length-k-n<lo)n=cells.length-k;const part=cells.slice(k,k+n);chunks.push({c:+c,n,d:part.reduce((s,i)=>s+dep[i],0)/n+rnd()*N*.12});k+=n}}
- chunks.sort((a,b)=>a.d-b.d);
- const cols=[[],[],[],[]];chunks.forEach((ch,i)=>cols[i%4].push({c:ch.c,n:ch.n}));
+ const L=LEVELS[lv-1],N=L.N,grid=decode(L.g,N);
+ const cols=L.c.map(col=>col.map(([c,n])=>({c,n})));
  S={lv,N,grid,cols,slots:Array(5).fill(null),sc:5,res:new Uint8Array(N*N),bugs:[],crumbs:[],left:N*N,state:'play',extra:false,stuck:0};
- $('lvl').textContent='المرحلة '+lv;S.name=A[0];
+ $('lvl').textContent='المرحلة '+lv;S.name=L.n;
  renderUI();resize();
 }
 
@@ -369,7 +291,8 @@ function confetti(){for(let k=0;k<90;k++)S.crumbs.push({x:W/2+(rnd()-.5)*W*.5,y:
 function win(){S.state='win';level=Math.max(level,S.lv+1);try{localStorage.setItem('bf-level',level)}catch(e){}
  confetti();beep(660,.1);setTimeout(()=>beep(990,.15),120);setTimeout(()=>beep(1320,.2),260);
  const nx=S.lv+1;
- setTimeout(()=>{show(`${ART_WIN}<h2>أحسنت!</h2><p>الخنافس أكلت «${S.name}» كاملة في المرحلة ${S.lv}</p><button class="big" id="next">المرحلة التالية</button><button class="big alt" id="tomap">الخريطة</button>`);
+ setTimeout(()=>{if(nx>ALL){show(`${ART_WIN}<h2>بطل!</h2><p>خلصت كل المراحل الـ ${ALL}. مراحل جديدة قريباً.</p><button class="big" id="tomap">الخريطة</button>`);$('tomap').onclick=openMap;return}
+ show(`${ART_WIN}<h2>أحسنت!</h2><p>الخنافس أكلت «${S.name}» كاملة في المرحلة ${S.lv}</p><button class="big" id="next">المرحلة التالية</button><button class="big alt" id="tomap">الخريطة</button>`);
  $('next').onclick=()=>{hide();build(nx)};$('tomap').onclick=openMap},900)}
 function lose(){S.state='lose';beep(200,.25);
  show(`${ART_LOSE}<h2>علقت الخنافس!</h2><p>كل الخانات ممتلئة ولا يوجد لون مكشوف تأكله.</p>${S.extra?'':'<button class="big" id="more">أضف خانة إضافية</button>'}<button class="big alt" id="retry">أعد المرحلة</button><button class="big alt" id="tomap">الخريطة</button>`);
@@ -418,7 +341,7 @@ const DECOR={
 };
 function drawMap(keep){
  const wrap=$('trail'),sc=$('mapScroll');const fromBot=sc.scrollHeight-sc.scrollTop;
- mapTotal=Math.max(30,Math.ceil((level+12)/10)*10);mapH=SKY+mapTotal*STEP+BOT-STEP/2;wrap.style.height=mapH+'px';mapW=wrap.clientWidth||360;
+ mapTotal=Math.min(ALL,Math.max(30,Math.ceil((level+12)/10)*10));mapH=SKY+mapTotal*STEP+BOT-STEP/2;wrap.style.height=mapH+'px';mapW=wrap.clientWidth||360;
  const P=[];for(let i=0;i<=mapTotal+1;i++)P.push(mpos(Math.max(1,i)));
  P[0]={x:mapW*.5,y:mapH+40};P[mapTotal+1]={x:mapW*.5,y:mpos(mapTotal).y-STEP*1.2};
  // trail segments (Catmull-Rom → Bézier)
@@ -426,7 +349,7 @@ function drawMap(keep){
   return`M${p1.x} ${p1.y}C${(p1.x+(p2.x-p0.x)/6).toFixed(1)} ${(p1.y+(p2.y-p0.y)/6).toFixed(1)} ${(p2.x-(p3.x-p1.x)/6).toFixed(1)} ${(p2.y-(p3.y-p1.y)/6).toFixed(1)} ${p2.x} ${p2.y}`};
  let all='',done='';for(let i=0;i<=mapTotal;i++){const d=seg(i);all+=d;if(i<level)done+=d}
  // world bands
- const bands=mapTotal/10;let svg=`<defs>
+ const bands=Math.ceil(mapTotal/10);let svg=`<defs>
 <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".25" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient>
 <linearGradient id="cliff" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
 <linearGradient id="road" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3d39c"/><stop offset="1" stop-color="#dcae6c"/></linearGradient>
@@ -476,22 +399,22 @@ function drawMap(keep){
  let h=signs.map(s=>`<div class="sign" style="left:${s.x}px;top:${s.y}px"><span>${s.n}</span><i></i></div>`).join('');
  for(let i=1;i<=mapTotal;i++){const p=mpos(i),c=i<level?'done':i==level?'cur':'lock';
   h+=`<button class="lv ${c}" style="left:${p.x}px;top:${p.y}px" data-lv="${i}" ${i>level?'disabled aria-label="المرحلة '+i+' مقفلة"':'aria-label="المرحلة '+i+'"'}>${i}</button>`}
- const cp=mpos(level);h+=ME.replace('class="me"',`class="me" style="left:${cp.x}px;top:${cp.y-104}px"`);
+ const cp=mpos(Math.min(level,ALL));h+=ME.replace('class="me"',`class="me" style="left:${cp.x}px;top:${cp.y-104}px"`);
  wrap.insertAdjacentHTML('beforeend',h);
  $('mapInfo').textContent=level>1?`أنهيت ${level-1} ${level-1==1?'مرحلة':level-1<11?'مراحل':'مرحلة'}`:'اتبع الطريق مرحلة مرحلة';
- $('playBtn').textContent='العب المرحلة '+level;
+ $('playBtn').textContent=level>ALL?'خلصت كل المراحل!':'العب المرحلة '+level;
  if(keep)sc.scrollTop=sc.scrollHeight-fromBot;
 }
 function openMap(){if(S)S.state='map';paused=false;hide();$('map').classList.remove('hide');drawMap();
- const sc=$('mapScroll');sc.scrollTop=mpos(level).y-sc.clientHeight*.6}
+ const sc=$('mapScroll');sc.scrollTop=mpos(Math.min(level,ALL)).y-sc.clientHeight*.6}
 function play(n){$('map').classList.add('hide');build(n)}
 $('trail').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)play(+b.dataset.lv)});
-$('playBtn').onclick=()=>play(level);
+$('playBtn').onclick=()=>play(Math.min(level,ALL));
 
 let firstVisit=true;try{firstVisit=!localStorage.getItem('bf-level')}catch(e){}
-build(level);openMap();
+fetch('levels.json').then(r=>r.json()).then(d=>{LEVELS=d;ALL=d.length;build(Math.min(level,ALL));openMap();
 if(firstVisit){show(`${ART_LOSE.replace('#ff4757','#ffd32a').replace(/<path d="M60 26[^>]*>/,'')}<h2>وليمة الخنافس</h2><p>أطلق صناديق الخنافس الملونة. كل خنفساء تأكل بكسلات لونها المكشوفة من الأطراف. لديك 5 خانات فقط، فاختر الترتيب بذكاء!</p><button class="big" id="go">يلا نبدأ</button>`);$('go').onclick=hide}
-requestAnimationFrame(loop);
+requestAnimationFrame(loop)}).catch(()=>show('<h2>تعذّر التحميل</h2><p>ما قدرت أحمّل المراحل. تأكد من الإنترنت وافتح اللعبة مرة ثانية.</p>'));
 }
 </script>
 </body>
