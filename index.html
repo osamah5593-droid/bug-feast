@@ -56,7 +56,28 @@ header h1{flex:1;margin:0;text-align:center;font-size:26px;line-height:1.05;colo
 .big{display:block;width:100%;height:56px;border:0;border-radius:16px;background:var(--acc);color:#fff;font:800 22px "Baloo Bhaijaan 2",sans-serif;box-shadow:0 5px 0 #c73a52;margin-top:10px;cursor:pointer}
 .big.alt{background:var(--soft);color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.15)}
 #hint{color:#fff;text-align:center;font-size:14px;margin-top:6px;min-height:20px;opacity:.95}
-@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+#map{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;background:linear-gradient(light-dark(#8fe3f2,#0a2430),var(--bg) 55%)}
+#map.hide{display:none}
+#mapTop{padding:calc(env(safe-area-inset-top) + 12px) 16px 6px;text-align:center;color:#fff}
+#mapTop h2{margin:0;font-size:38px;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+#mapTop p{margin:2px 0 0;font-size:16px;opacity:.95}
+#mapScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#ladder{position:relative;max-width:520px;margin:0 auto;
+background-image:radial-gradient(circle at 15% 12%,rgba(255,255,255,.22) 0 34px,transparent 35px),radial-gradient(circle at 88% 37%,rgba(255,255,255,.16) 0 46px,transparent 47px),radial-gradient(circle at 10% 68%,rgba(255,255,255,.14) 0 28px,transparent 29px);background-size:100% 900px}
+#stairs{position:absolute;inset:0;width:100%;height:100%}
+.lv{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:4px solid #fff;font:800 24px/1 "Baloo Bhaijaan 2",sans-serif;color:#fff;background:#3ddc84;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),0 5px 0 rgba(0,0,0,.2);cursor:pointer;padding:0;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.lv:active{transform:translateY(3px)}
+.lv.cur{width:80px;height:80px;margin:-40px 0 0 -40px;background:#ffd23f;color:#13213a;font-size:32px;text-shadow:none;animation:pulse 1.4s ease-in-out infinite}
+.lv.lock{background:light-dark(#b9ebe6,#24545a);border-color:light-dark(#e3f8f6,#3d7076);color:light-dark(rgba(19,33,58,.45),rgba(255,255,255,.45));box-shadow:none;text-shadow:none;cursor:default;font-size:20px}
+.lv:focus-visible{outline:3px solid #13213a;outline-offset:3px}
+.lv.done::after{content:"";position:absolute;bottom:-6px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-9' stroke='%233ddc84' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+.me{position:absolute;width:44px;height:44px;margin-left:-22px;pointer-events:none;animation:hop 1.4s ease-in-out infinite}
+.sign{position:absolute;transform:translate(-50%,-50%);background:#13213a;color:#fff;border-radius:10px;padding:2px 10px;font-size:14px;white-space:nowrap;pointer-events:none}
+#mapBot{width:100%;max-width:520px;margin:0 auto;padding:8px 16px calc(env(safe-area-inset-bottom) + 12px)}
+#mapBot .big{margin:0}
+@keyframes pulse{50%{transform:scale(1.07)}}
+@keyframes hop{50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.shake,.lv.cur,.me{animation:none}}
 </style>
 </head>
 <body>
@@ -71,6 +92,11 @@ header h1{flex:1;margin:0;text-align:center;font-size:26px;line-height:1.05;colo
   <div id="hint">اضغط على صندوق لإطلاق الخنافس</div>
   <div id="queue"></div>
 </div>
+<section id="map" class="hide" aria-label="خريطة المراحل">
+  <div id="mapTop"><h2>وليمة الخنافس</h2><p id="mapInfo"></p></div>
+  <div id="mapScroll"><div id="ladder"><svg id="stairs" aria-hidden="true"></svg></div></div>
+  <div id="mapBot"><button class="big" id="playBtn">العب</button></div>
+</section>
 <div id="ov"><div class="panel" id="panel"></div></div>
 
 <script>
@@ -242,26 +268,60 @@ const ART_WIN='<svg viewBox="0 0 120 90"><circle cx="60" cy="50" r="30" fill="#f
 const ART_LOSE='<svg viewBox="0 0 120 90"><ellipse cx="60" cy="56" rx="26" ry="30" fill="#ff5d73" stroke="#2b2d42" stroke-width="4"/><circle cx="60" cy="24" r="13" fill="#2b2d42"/><circle cx="54" cy="22" r="3" fill="#fff"/><circle cx="66" cy="22" r="3" fill="#fff"/><path d="M60 38v46" stroke="#2b2d42" stroke-width="4"/></svg>';
 function show(html){$('panel').innerHTML=html;$('ov').classList.add('show')}
 function hide(){$('ov').classList.remove('show')}
-function win(){S.state='win';level=S.lv+1;try{localStorage.setItem('bf-level',level)}catch(e){}
+function win(){S.state='win';level=Math.max(level,S.lv+1);try{localStorage.setItem('bf-level',level)}catch(e){}
  beep(660,.1);setTimeout(()=>beep(990,.15),120);
- show(`${ART_WIN}<h2>أحسنت!</h2><p>الخنافس أكلت الصورة كاملة في المرحلة ${S.lv}</p><button class="big" id="next">المرحلة التالية</button>`);
- $('next').onclick=()=>{hide();build(level)}}
+ show(`${ART_WIN}<h2>أحسنت!</h2><p>الخنافس أكلت الصورة كاملة في المرحلة ${S.lv}</p><button class="big" id="next">المرحلة التالية</button><button class="big alt" id="tomap">الخريطة</button>`);
+ const nx=S.lv+1;$('next').onclick=()=>{hide();build(nx)};$('tomap').onclick=openMap}
 function lose(){S.state='lose';beep(200,.25);
- show(`${ART_LOSE}<h2>علقت الخنافس!</h2><p>كل الخانات ممتلئة ولا يوجد لون مكشوف تأكله.</p>${S.extra?'':'<button class="big" id="more">أضف خانة إضافية</button>'}<button class="big alt" id="retry">أعد المرحلة</button>`);
+ show(`${ART_LOSE}<h2>علقت الخنافس!</h2><p>كل الخانات ممتلئة ولا يوجد لون مكشوف تأكله.</p>${S.extra?'':'<button class="big" id="more">أضف خانة إضافية</button>'}<button class="big alt" id="retry">أعد المرحلة</button><button class="big alt" id="tomap">الخريطة</button>`);
+ $('tomap').onclick=openMap;
  if(!S.extra)$('more').onclick=()=>{S.extra=true;S.sc++;S.slots.push(null);S.state='play';S.stuck=0;hide();renderUI()};
  $('retry').onclick=()=>{hide();build(S.lv)}}
 $('pause').onclick=()=>{if(S.state!='play')return;paused=true;
- show(`<h2>إيقاف مؤقت</h2><p>المرحلة ${S.lv}</p><button class="big" id="res">متابعة</button><button class="big alt" id="rst">إعادة المرحلة</button><button class="big alt" id="home">من البداية (المرحلة 1)</button>`);
+ show(`<h2>إيقاف مؤقت</h2><p>المرحلة ${S.lv}</p><button class="big" id="res">متابعة</button><button class="big alt" id="rst">إعادة المرحلة</button><button class="big alt" id="home">الخريطة</button>`);
  $('res').onclick=()=>{paused=false;hide()};$('rst').onclick=()=>{paused=false;hide();build(S.lv)};
- $('home').onclick=()=>{paused=false;hide();level=1;try{localStorage.setItem('bf-level',1)}catch(e){}build(1)}};
+ $('home').onclick=openMap};
 $('spd').onclick=()=>{speed=speed>1?1:2;$('spd').classList.toggle('on',speed>1)};
 
 /* ---------- sound ---------- */
 let ac=null;
 function beep(f,d){try{ac??=new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.06,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
-build(level);
-if(level==1)show(`${ART_WIN.replace('#ffd23f','#2ec4f0')}<h2>وليمة الخنافس</h2><p>أطلق صناديق الخنافس الملونة. كل خنفساء تأكل بكسلات لونها المكشوفة من الأطراف. لديك 5 خانات فقط — اختر الترتيب بذكاء!</p><button class="big" id="go">العب</button>`),$('go').onclick=hide;
+/* ---------- level map (staircase) ---------- */
+const ME='<svg class="me" viewBox="0 0 44 44"><g stroke="#2b2d42" stroke-width="2.5" stroke-linecap="round"><path d="M12 20l-7-3M12 27H4M12 34l-7 3M32 20l7-3M32 27h8M32 34l7 3"/></g><circle cx="22" cy="11" r="7" fill="#2b2d42"/><ellipse cx="22" cy="27" rx="11" ry="14" fill="#ff5d73" stroke="#2b2d42" stroke-width="2.5"/><path d="M22 14v27" stroke="#2b2d42" stroke-width="2.5"/><circle cx="17" cy="23" r="2.5" fill="#fff" opacity=".7"/></svg>';
+const XS=[.5,.72,.84,.72,.5,.28,.16,.28],STEP=104;
+let mapTotal=0,mapH=0,mapW=0;
+const mpos=i=>({x:Math.round(mapW*XS[(i-1)%XS.length]),y:mapH-90-(i-1)*STEP});
+function drawMap(){
+ const wrap=$('ladder');mapTotal=Math.max(30,level+15);mapH=mapTotal*STEP+120;wrap.style.height=mapH+'px';mapW=wrap.clientWidth||360;
+ let done='',lock='';
+ for(let i=1;i<mapTotal;i++){const a=mpos(i),b=mpos(i+1);let d=`M${a.x} ${a.y}`;
+  for(let k=1;k<=3;k++)d+=`V${Math.round(a.y+(b.y-a.y)*k/3)}H${Math.round(a.x+(b.x-a.x)*k/3)}`;
+  if(i<level)done+=d;else lock+=d}
+ const sv=$('stairs');sv.setAttribute('viewBox',`0 0 ${mapW} ${mapH}`);
+ sv.innerHTML=`<path d="${lock}" stroke="rgba(255,255,255,.5)" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="1 15"/>`+
+  `<path d="${done}" stroke="rgba(0,0,0,.14)" stroke-width="14" fill="none" stroke-linejoin="round" transform="translate(0 5)"/>`+
+  `<path d="${done}" stroke="#fff" stroke-width="14" fill="none" stroke-linejoin="round"/>`;
+ wrap.querySelectorAll('.lv,.me,.sign').forEach(e=>e.remove());
+ let h='';
+ for(let i=1;i<=mapTotal;i++){const p=mpos(i),c=i<level?'done':i==level?'cur':'lock';
+  h+=`<button class="lv ${c}" style="left:${p.x}px;top:${p.y}px" data-lv="${i}" ${i>level?'disabled aria-label="المرحلة '+i+' مقفلة"':'aria-label="المرحلة '+i+'"'}>${i}</button>`;
+  if(i%10==0)h+=`<div class="sign" style="left:${p.x<mapW/2?p.x+70:p.x-70}px;top:${p.y}px">المرحلة ${i}</div>`}
+ const cp=mpos(level);h+=ME.replace('class="me"',`class="me" style="left:${cp.x}px;top:${cp.y-92}px"`);
+ wrap.insertAdjacentHTML('beforeend',h);
+ $('mapInfo').textContent=level>1?`أنهيت ${level-1} ${level-1==1?'مرحلة':'مراحل'}`:'اصعد السلم مرحلة مرحلة';
+ $('playBtn').textContent='العب المرحلة '+level;
+}
+function openMap(){if(S)S.state='map';paused=false;hide();$('map').classList.remove('hide');drawMap();
+ const sc=$('mapScroll');sc.scrollTop=mpos(level).y-sc.clientHeight*.6}
+function play(n){$('map').classList.add('hide');build(n)}
+$('ladder').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)play(+b.dataset.lv)});
+$('playBtn').onclick=()=>play(level);
+addEventListener('resize',()=>{if(!$('map').classList.contains('hide')){const sc=$('mapScroll'),r=sc.scrollTop;drawMap();sc.scrollTop=r}});
+
+let firstVisit=true;try{firstVisit=!localStorage.getItem('bf-level')}catch(e){}
+build(level);openMap();
+if(firstVisit){show(`${ART_WIN.replace('#ffd23f','#2ec4f0')}<h2>وليمة الخنافس</h2><p>أطلق صناديق الخنافس الملونة. كل خنفساء تأكل بكسلات لونها المكشوفة من الأطراف. لديك 5 خانات فقط، فاختر الترتيب بذكاء!</p><button class="big" id="go">يلا</button>`);$('go').onclick=hide}
 requestAnimationFrame(loop);
 }
 </script>
