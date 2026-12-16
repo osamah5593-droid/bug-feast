@@ -44,6 +44,7 @@ header{display:flex;align-items:center;gap:10px;padding:0 12px}
 .slot>svg{width:26px;height:26px;opacity:.3}
 .slot .box{position:absolute;inset:-2px;height:auto}
 .slot .bar{position:absolute;bottom:5px;right:8px;left:8px;height:6px;border-radius:3px;background:rgba(0,0,0,.3);overflow:hidden}
+.slot.zz::after{content:'💤';position:absolute;top:-10px;left:-6px;font-size:20px;animation:hop 1.2s ease-in-out infinite;z-index:2}
 .slot .bar i{display:block;height:100%;background:#fff;border-radius:3px}
 #hint{color:#ffe7cc;text-align:center;font-size:14px;min-height:22px;margin:4px 0}
 #queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;height:132px}
@@ -209,9 +210,11 @@ function decode(t,N){const g=new Int8Array(N*N);let i=0;for(const m of t.matchAl
 function build(lv){
  seed=lv*7919+13;
  const L=LEVELS[lv-1],N=L.N,grid=decode(L.g,N);
- const cols=L.c.map(col=>col.map(([c,n])=>({c,n})));
+ const cols=L.c.map(col=>col.map(([c,n,id])=>({c,n,id:id??-1})));
+ // each box owns a fixed group of pixels (owner map); old levels: a box eats any pixel of its colour
+ let pix=null;if(L.o){pix=[];let i=0;for(const m of L.o.matchAll(/(\D)(\d*)/g)){const id=m[1].charCodeAt(0)-192,n=m[2]?+m[2]:1;const a=(pix[id]??=[]);for(let k=0;k<n;k++)a.push(i+k);i+=n}}
  const sc=L.s||5;
- S={lv,N,grid,cols,slots:Array(sc).fill(null),sc,res:new Uint8Array(N*N),bugs:[],crumbs:[],left:N*N,state:'play',extra:false,stuck:0,t:0,miss:0,launched:0,combo:0,lastEat:-1,x2:false,shielded:false,shk:0};
+ S={lv,N,grid,cols,pix,slots:Array(sc).fill(null),sc,res:new Uint8Array(N*N),bugs:[],crumbs:[],left:N*N,state:'play',extra:false,stuck:0,t:0,miss:0,launched:0,combo:0,lastEat:-1,x2:false,shielded:false,magged:false,shk:0};
  document.body.dataset.w=Math.floor((lv-1)/20)%5;renderPU();
  $('lvl').textContent='المرحلة '+lv;S.name=L.n;
  renderUI();resize();
@@ -247,13 +250,13 @@ $('queue').innerHTML=S.cols.map((col,i)=>`<div class="col">${col.length?col.slic
  if(S.lv==1&&!S.launched&&S.cols[0].length)$('queue').firstElementChild.insertAdjacentHTML('beforeend',HAND);
 }
 const HAND='<svg class="hand" viewBox="0 0 48 48"><path d="M18 22V8a3.5 3.5 0 0 1 7 0v12l9.5 1.6a4 4 0 0 1 3.3 4.6L36 37a7 7 0 0 1-7 6H24a8 8 0 0 1-6.3-3.1l-7.4-9.6a3 3 0 0 1 4.5-3.9z" fill="#fff" stroke="#2f3542" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 21v7M30 22v6" stroke="#2f3542" stroke-width="2" stroke-linecap="round"/></svg>';
-function updSlots(){const els=$('slots').children;S.slots.forEach((s,i)=>{if(!s||!els[i])return;const b=els[i].querySelector('b'),bar=els[i].querySelector('i');if(b)b.textContent=s.left;if(bar)bar.style.width=(s.left/s.n*100)+'%'})}
+function updSlots(){const els=$('slots').children;S.slots.forEach((s,i)=>{if(!s||!els[i])return;els[i].classList.toggle('zz',!s.fly&&!canEat(s));const b=els[i].querySelector('b'),bar=els[i].querySelector('i');if(b)b.textContent=s.left;if(bar)bar.style.width=(s.left/s.n*100)+'%'})}
 $('queue').addEventListener('click',e=>{
  const b=e.target.closest('.box');if(!b||b.dataset.col==null||S.state!='play'||paused)return;
  const col=S.cols[+b.dataset.col];if(!col.length)return;
  const free=S.slots.indexOf(null);
  if(free<0){S.shk=.25;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300);hint('الخانات ممتلئة! انتظر حتى تنتهي الخنافس');return}
- const bx=col.shift();S.launched++;if(!canEat(bx.c))S.miss++;S.slots[free]={c:bx.c,n:bx.n,left:bx.n,fly:0,cool:0,col:+b.dataset.col};S.stuck=0;
+ const bx=col.shift();S.launched++;if(!canEat(bx))S.miss++;S.slots[free]={c:bx.c,id:bx.id,n:bx.n,left:bx.n,fly:0,cool:0,col:+b.dataset.col};S.stuck=0;
  for(let k=0;k<10;k++)S.crumbs.push({x:holeX+(rnd()-.5)*50,y:holeY+4,vx:(rnd()-.5)*120,vy:-30-rnd()*70,l:.45+rnd()*.2,c:'rgba(205,165,120,.85)',r:0,s:3+rnd()*4,dust:1});
  beep(520,.06);renderUI();hint('');
 });
@@ -265,9 +268,9 @@ $('pu').addEventListener('click',e=>{const b=e.target.closest('.pu');if(!b||S.st
  if(!pu[id]){hint('خلصت! تلقاها في صندوق الكنز أو المتجر');beep(220,.1);return}
  if(id=='shd'){hint('الدرع يشتغل لحاله: لو علقت يعطيك خانة إضافية');return}
  if(id=='x2'){S.x2=true;usePU('x2');hint('عملات هالمرحلة ×2!');sparks(holeX,holeY-20,14,['#ffd43b','#ffc61a','#fff']);beep(880,.08);setTimeout(()=>beep(1320,.12),90);return}
- let k=-1;S.slots.forEach((s,i)=>{if(k<0&&s&&!s.fly&&!canEat(s.c))k=i});
+ let k=-1;S.slots.forEach((s,i)=>{if(k<0&&s&&!s.fly&&!canEat(s))k=i});
  if(k<0){hint('المغناطيس يرجّع صندوق عالق، وما فيه صندوق عالق الحين');return}
- const s=S.slots[k];S.cols[s.col].unshift({c:s.c,n:s.left});S.slots[k]=null;S.stuck=0;usePU('mag');
+ const s=S.slots[k];S.cols[s.col].unshift({c:s.c,id:s.id,n:s.left});S.slots[k]=null;S.stuck=0;S.magged=true;usePU('mag');
  sparks(holeX,holeY-20,16,['#ff4757','#dfe4ea','#fff']);beep(700,.08);setTimeout(()=>beep(500,.1),80);renderUI();hint('رجّعنا الصندوق مكانه!')});
 function sparks(x,y,n,cols){for(let k=0;k<n;k++){const a=rnd()*7,v=120+rnd()*220;S.crumbs.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,l:.7+rnd()*.4,c:cols[k%cols.length],r:rnd()*6,s:4+rnd()*4,st:1})}}
 
@@ -289,15 +292,17 @@ function resize(){
 const ro=new ResizeObserver(()=>{resize();if(!$('map').classList.contains('hide'))drawMap(true)});ro.observe($('stage'));
 
 function exposed(i){const N=S.N,x=i%N,y=i/N|0;if(!x||!y||x==N-1||y==N-1)return true;const g=S.grid;return g[i-1]<0||g[i+1]<0||g[i-N]<0||g[i+N]<0}
-function target(c){
- const N=S.N,g=S.grid;let best=-1,bd=1e9;
- for(let i=0;i<N*N;i++){if(g[i]!=c||S.res[i]||!exposed(i))continue;const x=i%N,y=i/N|0;const d=Math.hypot(ox+(x+.5)*cell-holeX,oy+(y+.5)*cell-holeY)+rnd()*cell*3;if(d<bd){bd=d;best=i}}
+function target(b){
+ const N=S.N,g=S.grid,own=pixelsOf(b),c=b.c;let best=-1,bd=1e9;
+ for(const i of own||g.keys()){if(g[i]<0||g[i]!=c||S.res[i]||!exposed(i))continue;const x=i%N,y=i/N|0;const d=Math.hypot(ox+(x+.5)*cell-holeX,oy+(y+.5)*cell-holeY)+rnd()*cell*3;if(d<bd){bd=d;best=i}}
  return best;
 }
-function canEat(c){const N=S.N,g=S.grid;for(let i=0;i<N*N;i++)if(g[i]==c&&!S.res[i]&&exposed(i))return true;return false}
+const pixelsOf=b=>S.pix&&b.id>=0?S.pix[b.id]:null;
+function canEat(b){const g=S.grid,own=pixelsOf(b);if(own){for(const i of own)if(g[i]>=0&&!S.res[i]&&exposed(i))return true;return false}
+ const N=S.N;for(let i=0;i<N*N;i++)if(g[i]==b.c&&!S.res[i]&&exposed(i))return true;return false}
 
 /* ---------- loop ---------- */
-let last=performance.now(),uiT=0;
+let last=performance.now(),uiT=0,zzT=0;
 function step(dt){
  if(S.state!='play')return;
  S.t+=dt;
@@ -305,7 +310,7 @@ function step(dt){
   if(!s)return;
   s.cool-=dt;
   for(let k=0;k<8&&s.cool<=0&&s.left-s.fly>0;k++){
-   const t=target(s.c);
+   const t=target(s);
    if(t>=0){S.res[t]=1;s.fly++;const x=t%S.N,y=t/S.N|0;
     S.bugs.push({si,c:s.c,t,x:holeX+(rnd()-.5)*20,y:holeY,tx:ox+(x+.5)*cell,ty:oy+(y+.5)*cell,ph:0,sp:260+rnd()*80,w:rnd()*6});
     s.cool+=Math.max(.006,Math.min(.07,4/s.n))}
@@ -327,7 +332,7 @@ function step(dt){
  }
  S.bugs=S.bugs.filter(b=>!b.dead);
  if(S.left<=0&&!S.bugs.length){win();return}
- if(S.slots.every(s=>s)&&!S.bugs.length&&S.slots.every(s=>!canEat(s.c))){S.stuck+=dt;if(S.stuck>.6){if(pu.shd>0&&!S.shielded){S.shielded=true;usePU('shd');S.sc++;S.slots.push(null);S.stuck=0;renderUI();sparks(holeX,holeY-20,18,['#1fc8f5','#fff','#a8e6ff']);beep(660,.1);setTimeout(()=>beep(990,.14),100);hint('الدرع أنقذك! خانة إضافية')}else lose()}}else S.stuck=0;
+ if(S.slots.every(s=>s)&&!S.bugs.length&&S.slots.every(s=>!canEat(s))){S.stuck+=dt;if(S.stuck>.6){if(pu.shd>0&&!S.shielded){S.shielded=true;usePU('shd');S.sc++;S.slots.push(null);S.stuck=0;renderUI();sparks(holeX,holeY-20,18,['#1fc8f5','#fff','#a8e6ff']);beep(660,.1);setTimeout(()=>beep(990,.14),100);hint('الدرع أنقذك! خانة إضافية')}else lose()}}else S.stuck=0;
 }
 function crumbsStep(dt){if(S.shk>0)S.shk-=dt;for(const c of S.crumbs){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=(c.dust?40:300)*dt;if(c.dust){c.vx*=.95;c.s+=dt*8}c.l-=dt;c.r+=dt*8}S.crumbs=S.crumbs.filter(c=>c.l>0)}
 
@@ -386,7 +391,7 @@ function loop(now){
  let dt=Math.min(.05,(now-last)/1000);last=now;
  if(!paused&&S.state=='play'){dt*=speed;const n=speed>1?2:1;for(let k=0;k<n;k++)step(dt/n)}
  if(S.crumbs)crumbsStep(Math.min(.05,dt));
- if(uiT){updSlots();uiT=0}
+ if(uiT||(S.state=='play'&&(zzT+=1)%15==0)){updSlots();uiT=0}
  if($('map').classList.contains('hide'))draw();
  requestAnimationFrame(loop);
 }
@@ -397,10 +402,10 @@ function hide(){$('ov').classList.remove('show')}
 function confetti(){for(let k=0;k<90;k++)S.crumbs.push({x:W/2+(rnd()-.5)*W*.5,y:W*.45,vx:(rnd()-.5)*420,vy:-160-rnd()*320,l:1.3+rnd()*.6,c:PAL[k%8],r:rnd()*6,s:2.5+rnd()*3})}
 const starRow=n=>`<div class="stars">${[1,2,3].map(k=>`<i class="star${k>n?' o':''}"></i>`).join('')}</div>`;
 function win(){S.state='win';level=Math.max(level,S.lv+1);try{localStorage.setItem('bf-level',level)}catch(e){}
- const st=S.extra?1:S.miss<=Math.max(1,S.launched*.05)?3:S.miss<=Math.max(3,S.launched*.15)?2:1,prev=stars[S.lv]||0;
+ const st=S.extra||S.shielded?1:S.magged?2:3,prev=stars[S.lv]||0;
  const gain=(5+Math.max(0,st-prev)*10+Math.floor(S.lv/10)*5)*(S.x2?2:1),gotKey=st==3&&prev<3;if(gotKey){keys++;store.set('bf-keys',keys)}
  if(st>prev){stars[S.lv]=st;store.set('bf-stars',stars)}setCoins(coins+gain);
- const tip=st<3?(S.extra?'بدون الخانة الإضافية تقدر تجيب نجوم أكثر.':'أطلق الصندوق لما يكون لونه مكشوف، وتجيب نجوم أكثر.'):'لعب ذكي!';
+ const tip=st<3?'حلها بدون مساعدات وتاخذ ⭐⭐⭐':'لعب ذكي!';
  confetti();beep(660,.1);setTimeout(()=>beep(990,.15),120);setTimeout(()=>beep(1320,.2),260);
  const nx=S.lv+1;
  setTimeout(()=>{if(nx>ALL){show(`${hero('happy','jump')}<h2>بطل!</h2>${starRow(st)}<p>خلصت كل المراحل الـ ${ALL}. مراحل جديدة قريباً.</p><button class="big" id="tomap">الخريطة</button>`);$('tomap').onclick=openMap;return}
@@ -408,7 +413,7 @@ function win(){S.state='win';level=Math.max(level,S.lv+1);try{localStorage.setIt
  if(st<3)$('again').onclick=()=>{hide();build(S.lv)};
  $('next').onclick=()=>{hide();build(nx)};$('tomap').onclick=openMap},900)}
 function lose(){S.state='lose';S.shk=.4;beep(300,.15);setTimeout(()=>beep(200,.3),150);
- show(`${hero('sad','wob')}<h2>علقت الخنافس!</h2><p>كل الخانات ممتلئة ولا يوجد لون مكشوف تأكله.</p>${S.extra?'':'<button class="big" id="more">أضف خانة إضافية</button>'}<button class="big alt" id="retry">أعد المرحلة</button><button class="big alt" id="tomap">الخريطة</button>`);
+ show(`${hero('sad','wob')}<h2>علقت الخنافس!</h2><p>الخانات الثلاث فيها صناديق نايمة 💤 ما تقدر تاكل. فكّر بالترتيب!</p>${S.extra?'':'<button class="big" id="more">أضف خانة إضافية</button>'}<button class="big alt" id="retry">أعد المرحلة</button><button class="big alt" id="tomap">الخريطة</button>`);
  if(!S.extra)$('more').onclick=()=>{S.extra=true;S.sc++;S.slots.push(null);S.state='play';S.stuck=0;hide();renderUI()};
  $('retry').onclick=()=>{hide();build(S.lv)};$('tomap').onclick=openMap}
 $('pause').onclick=()=>{if(S.state!='play')return;paused=true;

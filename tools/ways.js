@@ -1,150 +1,149 @@
 // Rebuilds the boxes of every level in levels.json so that each level has an
-// exact number of winning orders ("ways").
+// exact number of winning orders ("ways"), with many boxes and only 3 slots.
 //
 // A way = the order in which the player taps the boxes (each column keeps its
 // own order, so a way is an interleaving of the 4 columns).
 //
-// Each colour has exactly ONE box holding all its pixels. Then the result never
-// depends on timing: after any set of boxes is placed, the bugs eat exactly the
-// pixels reachable from the picture's edge through placed colours. A slot frees
-// when its colour is fully eaten. The player loses if, before all boxes are
-// placed, every slot holds a colour that can no longer finish.
+// Every box owns a fixed group of pixels of its colour (a layer, see cutBoxes)
+// and eats only those.
+// So after any set of boxes is placed, the eaten pixels are always the same:
+// those reachable from the edge through pixels of placed boxes. Timing never
+// matters, and every order has one fixed result. A slot frees when its box's
+// pixels are all eaten; the player loses when the 3 slots hold boxes that can
+// no longer finish while boxes are still waiting.
 //
 // Targets: levels 1-20 = 100 ways, 21-25 = 90, 26-30 = 80, ... down to 20.
+// Among exact matches we keep the box order where a careful player (never makes a
+// tap that loses at once, prefers boxes that can eat) wins about RATIO(lv) of the time.
 //   node tools/ways.js            all levels
 //   node tools/ways.js 5 18 40    only these
 const fs = require('fs');
 const path = require('path');
 const FILE = path.join(__dirname, '..', 'levels.json');
 
+const SLOTS = 3;
 const WAYS = lv => (lv <= 20 ? 100 : Math.max(20, 90 - 10 * Math.floor((lv - 21) / 5)));
-// how many random tappers should still win (only used to choose among exact matches)
 const RATIO = lv => (lv <= 20 ? 0.99 : Math.max(0.2, 0.95 - 0.05 * Math.floor((lv - 21) / 5)));
-const MAXC = 12;
-const PAL = ['#ff4757','#ff9f1a','#ffd32a','#2ed573','#1fc8f5','#3b5bfd','#9c55f2','#ff5fb0','#a0612f','#ffffff','#2f3542','#00c2a0','#ffc8a2','#a8e6ff','#a4b0be','#1f8a45','#9b1d2a','#b8f03c','#1e2a78','#f5d98f','#d4b8ff','#ffc2dc','#5c3317','#b6f5d8'];
-const RGB = PAL.map(h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16)));
+const BOXES = lv => Math.round(14 + lv * 0.16); // 14 boxes at level 1, 30 at level 100
 
 const decode = (t, N) => { const g = new Int8Array(N * N); let i = 0; for (const m of t.matchAll(/([A-X])(\d*)/g)) { const n = m[2] ? +m[2] : 1; g.fill(m[1].charCodeAt(0) - 65, i, i + n); i += n } return g };
-const encode = g => { let s = '', i = 0; while (i < g.length) { let j = i; while (j < g.length && g[j] == g[i]) j++; s += String.fromCharCode(65 + g[i]) + (j - i > 1 ? j - i : ''); i = j } return s };
 let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 };
 
-function mergeColours(g) {
-  for (;;) {
-    const cnt = {}; for (const v of g) cnt[v] = (cnt[v] || 0) + 1;
-    const cs = Object.keys(cnt).map(Number); if (cs.length <= MAXC) return;
-    const r = cs.sort((a, b) => cnt[a] - cnt[b])[0];
-    let best = -1, bd = 1e9;
-    for (const c of cs) if (c != r) { const d = RGB[c].reduce((s, v, k) => s + (v - RGB[r][k]) ** 2, 0); if (d < bd) { bd = d; best = c } }
-    for (let i = 0; i < g.length; i++) if (g[i] == r) g[i] = best;
-  }
-}
-
-function solver(g, N) {
-  const cols = [...new Set(g)].sort((a, b) => a - b), idx = {}; cols.forEach((c, i) => (idx[c] = i));
-  const n = cols.length, cell = Int8Array.from(g, v => idx[v]), total = new Int32Array(n);
-  for (const v of cell) total[v]++;
-  const border = []; for (let i = 0; i < N * N; i++) { const x = i % N, y = i / N | 0; if (!x || !y || x == N - 1 || y == N - 1) border.push(i) }
-  const cache = new Map(), vis = new Map(), seen = new Uint32Array(N * N); let stamp = 0;
-  // bitmask of placed colours that will finish once the board settles
-  function done(mask) {
-    let r = cache.get(mask); if (r !== undefined) return r;
-    stamp++; const eaten = new Int32Array(n), q = [];
-    for (const i of border) if (mask >> cell[i] & 1) { seen[i] = stamp; q.push(i) }
-    for (let k = 0; k < q.length; k++) {
-      const i = q[k]; eaten[cell[i]]++; const x = i % N;
-      for (const j of [x ? i - 1 : -1, x < N - 1 ? i + 1 : -1, i - N, i + N]) if (j >= 0 && j < N * N && seen[j] != stamp && (mask >> cell[j] & 1)) { seen[j] = stamp; q.push(j) }
+// Boxes come from one reference play, outside-in, in thin layers ("onion"):
+// at each step take the colour with the most pixels showing right now, plus up to
+// `thick` layers of the same colour behind them. Played in this order every box
+// finishes at once, so the level always has a solution; inner boxes depend on
+// outer ones, which is what makes the order matter.
+function cutBoxes(g, N, thick, minSize = 8) {
+  const NN = N * N, eaten = new Uint8Array(NN), owner = new Int16Array(NN).fill(-1), boxes = [];
+  const isB = i => { const x = i % N, y = i / N | 0; return !x || !y || x == N - 1 || y == N - 1 };
+  const nb = i => { const x = i % N; return [x ? i - 1 : -1, x < N - 1 ? i + 1 : -1, i - N, i + N].filter(j => j >= 0 && j < NN) };
+  let left = NN;
+  while (left > 0) {
+    const exp = {}; for (let i = 0; i < NN; i++) if (!eaten[i] && (isB(i) || nb(i).some(j => eaten[j]))) (exp[g[i]] ??= []).push(i);
+    let bc = -1, bp = null;
+    for (const c in exp) {
+      const seen = new Set(exp[c]); let fr = exp[c]; const all = fr.slice();
+      for (let t = 1; t < thick; t++) { const nx = []; for (const i of fr) for (const j of nb(i)) if (!eaten[j] && !seen.has(j) && g[j] == c) { seen.add(j); nx.push(j) } all.push(...nx); fr = nx }
+      if (!bp || all.length > bp.length) { bp = all; bc = +c }
     }
-    r = 0; for (let c = 0; c < n; c++) if (mask >> c & 1 && eaten[c] == total[c]) r |= 1 << c;
-    let v = 0; for (let i = 0; i < N * N; i++) { if (seen[i] == stamp) continue; const x = i % N;
-      if (!x || x == N - 1 || i < N || i >= N * N - N || seen[i - 1] == stamp || seen[i + 1] == stamp || seen[i - N] == stamp || seen[i + N] == stamp) v |= 1 << cell[i] }
-    vis.set(mask, v); cache.set(mask, r); return r;
+    if (bp.length < minSize) { // small patches: take the whole reachable patch
+      const seen = new Set(bp), q = bp.slice();
+      for (let k = 0; k < q.length; k++) for (const j of nb(q[k])) if (!eaten[j] && !seen.has(j) && g[j] == bc) { seen.add(j); q.push(j) }
+      bp = q;
+    }
+    const id = boxes.length; for (const i of bp) { eaten[i] = 1; owner[i] = id } left -= bp.length;
+    boxes.push({ id, c: bc, n: bp.length, px: bp });
   }
-  const pop = m => { let k = 0; while (m) { m &= m - 1; k++ } return k };
-  // number of winning interleavings of the columns with `slots` slots
-  function ways(colsArr, slots) {
-    const L = colsArr.map(c => c.length), pm = colsArr.map(c => { const a = [0]; for (const v of c) a.push(a[a.length - 1] | 1 << v); return a });
-    const memo = new Map();
-    const rec = (a, b, c, d) => {
-      if (a == L[0] && b == L[1] && c == L[2] && d == L[3]) return 1;
-      const key = ((a * 32 + b) * 32 + c) * 32 + d; let v = memo.get(key); if (v !== undefined) return v;
-      const m = pm[0][a] | pm[1][b] | pm[2][c] | pm[3][d]; v = 0;
-      if (pop(m & ~done(m)) < slots) {
-        if (a < L[0]) v += rec(a + 1, b, c, d); if (b < L[1]) v += rec(a, b + 1, c, d);
-        if (c < L[2]) v += rec(a, b, c + 1, d); if (d < L[3]) v += rec(a, b, c, d + 1);
-      }
-      memo.set(key, v); return v;
-    };
-    return rec(0, 0, 0, 0);
-  }
-  // win chance of a sensible player: taps a front box whose colour is showing (any if none is)
-  function smart(colsArr, slots) {
-    const L = colsArr.map(c => c.length), pm = colsArr.map(c => { const a = [0]; for (const v of c) a.push(a[a.length - 1] | 1 << v); return a });
-    const memo = new Map();
-    const rec = p => {
-      if (p.every((v, k) => v == L[k])) return 1;
-      const key = ((p[0] * 32 + p[1]) * 32 + p[2]) * 32 + p[3]; let v = memo.get(key); if (v !== undefined) return v;
-      const m = pm[0][p[0]] | pm[1][p[1]] | pm[2][p[2]] | pm[3][p[3]], d = done(m); v = 0;
-      if (pop(m & ~d) < slots) {
-        const fr = [0, 1, 2, 3].filter(k => p[k] < L[k]), sv = vis.get(m);
-        let good = fr.filter(k => sv >> colsArr[k][p[k]] & 1); if (!good.length) good = fr;
-        for (const k of good) { const q = p.slice(); q[k]++; v += rec(q) } v /= good.length;
-      }
-      memo.set(key, v); return v;
-    };
-    return rec([0, 0, 0, 0]);
-  }
-  return { n, cols, total, ways, smart };
+  return { boxes, owner };
 }
-const fact = k => { let r = 1; for (let i = 2; i <= k; i++) r *= i; return r };
-const multi = comp => fact(comp.reduce((a, b) => a + b, 0)) / comp.reduce((a, b) => a * fact(b), 1);
-
-function solveLevel(L, lv) {
-  const T = WAYS(lv), N = L.N, g = decode(L.g, N);
-  mergeColours(g);
-  const S = solver(g, N), n = S.n;
-  // shape score: share of winning orders near RATIO(lv), all four columns used, columns of similar length
-  const fit = (tot, comp) => 0.6 * Math.abs(Math.log((T / tot) / RATIO(lv))) + comp.filter(x => !x).length * 2 + 0.35 * Math.max(0, comp[0] - comp[3] - 2);
-  // candidate shapes: column lengths (non-increasing, empty columns last) x slot count
-  const shapes = [];
-  for (let a = 1; a <= n; a++) for (let b = 0; b <= a; b++) for (let c = 0; c <= b; c++) { const d = n - a - b - c; if (d < 0 || d > c) continue;
-    const comp = [a, b, c, d], tot = multi(comp); if (tot < T) continue;
-    for (const s of [5, 4, 3]) {
-      const sc = fit(tot, comp) + (lv <= 20 ? (5 - s) * 0.3 : 0);
-      shapes.push({ comp, s, tot, sc });
-    } }
-  shapes.sort((p, q) => p.sc - q.sc);
-  seed = lv * 7919 + 1 + (+process.env.SEED || 0);
-  // try many shapes; among exact matches keep the one whose share of winning orders is closest to RATIO(lv)
+function makeBoxes(g, N, B) {
   let best = null;
-  const goal = RATIO(lv);
-  for (const sh of shapes.slice(0, +process.env.SHAPES || 40)) {
-    if (best && best.q < 0.02 && sh.sc >= best.f) break;
-    const split = p => { const out = []; let k = 0; for (const len of sh.comp) { out.push(p.slice(k, k + len)); k += len } return out };
-    for (let restart = 0; restart < (lv <= 20 ? 12 : 6); restart++) {
-      let perm = [...Array(n).keys()];
-      for (let i = n - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]] }
-      let w = S.ways(split(perm), sh.s), err = Math.abs(w - T);
-      for (let it = 0; it < 600 && err; it++) {
-        const i = Math.floor(rnd() * n), j = Math.floor(rnd() * n); if (i == j) continue;
-        [perm[i], perm[j]] = [perm[j], perm[i]];
-        const w2 = S.ways(split(perm), sh.s), e2 = Math.abs(w2 - T);
-        if (e2 <= err || rnd() < 0.05) { w = w2; err = e2 } else [perm[i], perm[j]] = [perm[j], perm[i]];
-      }
-      if (err) continue;
-      // walk among exact arrangements toward the wanted share of sensible players who win
-      let sm = S.smart(split(perm), sh.s), q = Math.abs(sm - goal);
-      for (let it = 0; it < (lv <= 20 ? 1500 : 500) && q > 0.01; it++) {
-        const i = Math.floor(rnd() * n), j = Math.floor(rnd() * n); if (i == j) continue;
-        [perm[i], perm[j]] = [perm[j], perm[i]];
-        if (S.ways(split(perm), sh.s) == T) { const s2 = S.smart(split(perm), sh.s), q2 = Math.abs(s2 - goal); if (q2 <= q) { sm = s2; q = q2; continue } }
-        [perm[i], perm[j]] = [perm[j], perm[i]];
-      }
-      const score = q * 4 + sh.sc * 0.15;
-      if (!best || score < best.score) best = { score, q, f: sh.sc, r: { ...L, g: encode(g), c: split(perm).map(col => col.map(k => [S.cols[k], S.total[k]])), s: sh.s, w: T, tot: sh.tot, sm: Math.round(sm * 100) } };
-    }
+  for (let th = 1; th <= 12; th++) { const r = cutBoxes(g, N, th); if (!best || Math.abs(r.boxes.length - B) < Math.abs(best.boxes.length - B)) best = r }
+  return best;
+}
+
+function solver(N, boxes, owner) {
+  const NN = N * N, B = boxes.length;
+  const isBorder = new Uint8Array(NN); for (let i = 0; i < NN; i++) { const x = i % N, y = i / N | 0; if (!x || !y || x == N - 1 || y == N - 1) isBorder[i] = 1 }
+  const NB = Array.from({ length: NN }, (_, i) => { const x = i % N; return [x ? i - 1 : -1, x < N - 1 ? i + 1 : -1, i - N, i + N].filter(j => j >= 0 && j < NN) });
+  // place box b: eat everything now reachable from the edge through placed boxes
+  function add(st, b) {
+    st.placed[b] = 1; const q = [];
+    for (const i of boxes[b].px) if (!st.eaten[i] && (isBorder[i] || NB[i].some(j => st.eaten[j]))) { st.eaten[i] = 1; q.push(i) }
+    for (let k = 0; k < q.length; k++) { const i = q[k]; st.cnt[owner[i]]++; for (const j of NB[i]) if (!st.eaten[j] && st.placed[owner[j]]) { st.eaten[j] = 1; q.push(j) } }
   }
-  if (best) return best.r;
-  return null;
+  const clone = st => ({ eaten: st.eaten.slice(), cnt: st.cnt.slice(), placed: st.placed.slice() });
+  const canEat = (st, b) => boxes[b].px.some(i => !st.eaten[i] && (isBorder[i] || NB[i].some(j => st.eaten[j])));
+  // walk all orders: 'ways' counts winners, 'smart' gives a sensible player's win chance
+  function run(cols, mode) {
+    const L = cols.map(c => c.length), memo = new Map();
+    const rec = (p, st, used) => {
+      if (used == B) return 1;
+      const key = ((p[0] * 64 + p[1]) * 64 + p[2]) * 64 + p[3]; let v = memo.get(key); if (v !== undefined) return v;
+      let occ = 0; for (let b = 0; b < B; b++) if (st.placed[b] && st.cnt[b] < boxes[b].n) occ++;
+      v = 0;
+      if (occ < SLOTS) {
+        let fr = [0, 1, 2, 3].filter(k => p[k] < L[k]);
+        const next = fr.map(k => { const s2 = clone(st); add(s2, cols[k][p[k]]); const q = p.slice(); q[k]++; return { k, s2, q } });
+        let opts = next;
+        if (mode == 'smart') { // careful player: never a tap that loses at once; prefer boxes that can eat
+          const occ2 = o => { let n = 0; for (let b = 0; b < B; b++) if (o.s2.placed[b] && o.s2.cnt[b] < boxes[b].n) n++; return n };
+          const safe = next.filter(o => used + 1 == B || occ2(o) < SLOTS); if (safe.length) opts = safe;
+          const eat = opts.filter(o => canEat(st, cols[o.k][p[o.k]])); if (eat.length) opts = eat;
+        }
+        for (const o of opts) v += rec(o.q, o.s2, used + 1);
+        fr = opts;
+        if (mode == 'smart') v /= fr.length;
+      }
+      memo.set(key, v); return v;
+    };
+    return rec([0, 0, 0, 0], { eaten: new Uint8Array(NN), cnt: new Int32Array(B), placed: new Uint8Array(B) }, 0);
+  }
+  return { ways: c => run(c, 'ways'), smart: c => run(c, 'smart') };
+}
+
+// an arrangement = the 4 columns of box ids. Start: the reference order cut into
+// 4 stages (stage 1 = first column). Moves: swap neighbours, or move a box to
+// the top of / anywhere in another column.
+function startArrangement(B) { const cols = [[], [], [], []]; for (let i = 0; i < B; i++) cols[Math.min(3, Math.floor(i / B * 4))].push(i); return cols }
+function mutate(cols, B) {
+  const c = cols.map(x => x.slice()), r = rnd();
+  if (r < 0.5) { const k = Math.floor(rnd() * 4); if (c[k].length < 2) return c; const i = Math.floor(rnd() * (c[k].length - 1)); [c[k][i], c[k][i + 1]] = [c[k][i + 1], c[k][i]]; return c }
+  const a = Math.floor(rnd() * 4); if (c[a].length <= Math.max(2, Math.floor(B / 6))) return c;
+  const [id] = c[a].splice(Math.floor(rnd() * c[a].length), 1), b = Math.floor(rnd() * 4);
+  c[b].splice(r < 0.75 ? 0 : Math.floor(rnd() * (c[b].length + 1)), 0, id); return c;
+}
+
+function solveLevel(L, lv, budget = 1) {
+  const T = WAYS(lv), N = L.N, g = decode(L.g, N);
+  seed = lv * 7919 + 1 + (+process.env.SEED || 0);
+  const M = makeBoxes(g, N, BOXES(lv)), S = solver(N, M.boxes, M.owner), goal = RATIO(lv), B = M.boxes.length;
+  let best = null;
+  const t0 = Date.now(), limit = 60000 * budget, time = () => Date.now() - t0 < limit;
+  const spread = cols => { const l = cols.map(c => c.length); return (Math.max(...l) - Math.min(...l)) / B };
+  const cost = (w, sm, cols) => 3 * Math.abs(Math.log((w + 1) / (T + 1))) + Math.abs(sm - goal) + spread(cols);
+  for (let restart = 0; time() && !(best && best.q < 0.04); restart++) {
+    let cols = startArrangement(B), w = S.ways(cols), sm = S.smart(cols), e = cost(w, sm, cols);
+    for (let it = 0; it < 20000 && time(); it++) {
+      const c2 = mutate(cols, B), w2 = S.ways(c2), s2 = S.smart(c2), e2 = cost(w2, s2, c2);
+      if (e2 <= e || rnd() < 0.02) { cols = c2; w = w2; sm = s2; e = e2 }
+      if (w == T) break;
+    }
+    if (w != T) continue;
+    // walk among exact arrangements toward the wanted win share and even columns
+    let q = Math.abs(sm - goal) + spread(cols) * 0.5;
+    for (let it = 0; it < 4000 && q > 0.04 && time(); it++) {
+      const c2 = mutate(cols, B); if (S.ways(c2) != T) continue;
+      const s2 = S.smart(c2), q2 = Math.abs(s2 - goal) + spread(c2) * 0.5; if (q2 <= q) { cols = c2; sm = s2; q = q2 }
+    }
+    if (!best || q < best.q) best = { q, cols, sm };
+  }
+  if (!best) return null;
+  const c = best.cols.map(col => col.map(id => [M.boxes[id].c, M.boxes[id].n, id]));
+  let o = '', i = 0; const own = M.owner; while (i < own.length) { let j = i; while (j < own.length && own[j] == own[i]) j++; o += String.fromCharCode(192 + own[i]) + (j - i > 1 ? j - i : ''); i = j }
+  const out = { ...L, c, o, s: SLOTS, w: T, sm: Math.round(best.sm * 100) };
+  delete out.tot; return out;
 }
 
 if (require.main === module) {
@@ -153,12 +152,13 @@ if (require.main === module) {
   const fails = [];
   levels.forEach((L, i) => {
     const lv = i + 1; if (only.length && !only.includes(lv)) return;
-    const t0 = Date.now(), r = solveLevel(L, lv);
+    const t0 = Date.now(), r = solveLevel(L, lv, +process.env.BUDGET || 1);
     if (!r) { fails.push(lv); console.log(lv, 'FAILED', 'target', WAYS(lv)); return }
-    delete r.r; levels[i] = r;
-    console.log(lv, L.n, 'colours', r.c.flat().length, 'slots', r.s, 'cols', r.c.map(c => c.length).join(''), 'ways', r.w, '/', r.tot, 'smart', r.sm + '%', ((Date.now() - t0) / 1000).toFixed(1) + 's');
+    levels[i] = r;
+    if (process.env.OUT) { fs.writeFileSync(path.join(process.env.OUT, lv + '.json'), JSON.stringify(r)); console.log(lv, 'ok', r.sm + '%', ((Date.now() - t0) / 1000).toFixed(0) + 's'); return }
+    console.log(lv, L.n, 'boxes', r.c.flat().length, 'cols', r.c.map(c => c.length).join('-'), 'ways', r.w, 'smart', r.sm + '%', ((Date.now() - t0) / 1000).toFixed(1) + 's');
+    fs.writeFileSync(FILE, JSON.stringify(levels));
   });
-  fs.writeFileSync(FILE, JSON.stringify(levels));
   if (fails.length) console.log('FAILED', fails.join(','));
 }
-module.exports = { solveLevel, solver, decode, WAYS };
+module.exports = { solveLevel, solver, makeBoxes, decode, WAYS };
