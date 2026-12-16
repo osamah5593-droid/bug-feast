@@ -24,42 +24,43 @@ const FILE = path.join(__dirname, '..', 'levels.json');
 const SLOTS = 3;
 const WAYS = lv => (lv <= 20 ? 100 : Math.max(20, 90 - 10 * Math.floor((lv - 21) / 5)));
 const RATIO = lv => (lv <= 20 ? 0.99 : Math.max(0.2, 0.95 - 0.05 * Math.floor((lv - 21) / 5)));
-const BOXES = lv => Math.round(14 + lv * 0.16); // 14 boxes at level 1, 30 at level 100
+const BOXES = lv => Math.round(16 + lv * 0.2); // 16 boxes at level 1, 36 at level 100
 
 const decode = (t, N) => { const g = new Int8Array(N * N); let i = 0; for (const m of t.matchAll(/([A-X])(\d*)/g)) { const n = m[2] ? +m[2] : 1; g.fill(m[1].charCodeAt(0) - 65, i, i + n); i += n } return g };
 let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646 };
 
-// Boxes come from one reference play, outside-in, in thin layers ("onion"):
-// at each step take the colour with the most pixels showing right now, plus up to
-// `thick` layers of the same colour behind them. Played in this order every box
-// finishes at once, so the level always has a solution; inner boxes depend on
-// outer ones, which is what makes the order matter.
-function cutBoxes(g, N, thick, minSize = 8) {
+// Boxes come from one reference play, outside-in: at each step take the colour
+// with the biggest patch reachable right now (through its own colour from the
+// eaten area) and make a box of the first `cap` pixels of it (nearest first).
+// So big colours become several boxes of about the same size, and a colour can
+// come back later (blue, red, blue). Small patches (rare colours) stay one small
+// box. Played in this order every box finishes at once, so a solution exists;
+// inner boxes depend on outer ones, which is what makes the order matter.
+function cutBoxes(g, N, cap) {
   const NN = N * N, eaten = new Uint8Array(NN), owner = new Int16Array(NN).fill(-1), boxes = [];
   const isB = i => { const x = i % N, y = i / N | 0; return !x || !y || x == N - 1 || y == N - 1 };
   const nb = i => { const x = i % N; return [x ? i - 1 : -1, x < N - 1 ? i + 1 : -1, i - N, i + N].filter(j => j >= 0 && j < NN) };
   let left = NN;
   while (left > 0) {
-    const exp = {}; for (let i = 0; i < NN; i++) if (!eaten[i] && (isB(i) || nb(i).some(j => eaten[j]))) (exp[g[i]] ??= []).push(i);
+    const patch = {}, seen = new Uint8Array(NN);
+    for (let i = 0; i < NN; i++) if (!eaten[i] && (isB(i) || nb(i).some(j => eaten[j])) && !seen[i]) { seen[i] = 1; (patch[g[i]] ??= []).push(i) }
     let bc = -1, bp = null;
-    for (const c in exp) {
-      const seen = new Set(exp[c]); let fr = exp[c]; const all = fr.slice();
-      for (let t = 1; t < thick; t++) { const nx = []; for (const i of fr) for (const j of nb(i)) if (!eaten[j] && !seen.has(j) && g[j] == c) { seen.add(j); nx.push(j) } all.push(...nx); fr = nx }
-      if (!bp || all.length > bp.length) { bp = all; bc = +c }
+    for (const c in patch) { // grow from all showing pixels of this colour, nearest first
+      const q = patch[c];
+      for (let k = 0; k < q.length; k++) for (const j of nb(q[k])) if (!eaten[j] && !seen[j] && g[j] == c) { seen[j] = 1; q.push(j) }
+      if (!bp || q.length > bp.length) { bp = q; bc = +c }
     }
-    if (bp.length < minSize) { // small patches: take the whole reachable patch
-      const seen = new Set(bp), q = bp.slice();
-      for (let k = 0; k < q.length; k++) for (const j of nb(q[k])) if (!eaten[j] && !seen.has(j) && g[j] == bc) { seen.add(j); q.push(j) }
-      bp = q;
-    }
-    const id = boxes.length; for (const i of bp) { eaten[i] = 1; owner[i] = id } left -= bp.length;
-    boxes.push({ id, c: bc, n: bp.length, px: bp });
+    const px = bp.length <= cap * 1.4 ? bp : bp.slice(0, cap), id = boxes.length;
+    for (const i of px) { eaten[i] = 1; owner[i] = id } left -= px.length;
+    boxes.push({ id, c: bc, n: px.length, px });
   }
   return { boxes, owner };
 }
 function makeBoxes(g, N, B) {
-  let best = null;
-  for (let th = 1; th <= 12; th++) { const r = cutBoxes(g, N, th); if (!best || Math.abs(r.boxes.length - B) < Math.abs(best.boxes.length - B)) best = r }
+  let lo = 4, hi = N * N, best = null;
+  while (lo <= hi) { const cap = (lo + hi) >> 1, r = cutBoxes(g, N, cap);
+    if (!best || Math.abs(r.boxes.length - B) < Math.abs(best.boxes.length - B)) best = r;
+    if (r.boxes.length > B) lo = cap + 1; else hi = cap - 1 }
   return best;
 }
 
