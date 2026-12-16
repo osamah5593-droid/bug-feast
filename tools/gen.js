@@ -64,31 +64,38 @@ function columns(g,N,t,seed){
   while(k<cells.length){let n=lo+Math.floor(r()*(hi-lo+1));if(cells.length-k-n<lo)n=cells.length-k;let s=0;for(let j=k;j<k+n;j++)s+=dep[cells[j]];ch.push({c,n,d:s/n+r()*noise});k+=n}}
  ch.sort((a,b)=>a.d-b.d);const cols=[[],[],[],[]];ch.forEach((x,i)=>cols[i%4].push([x.c,x.n]));return cols}
 // Simulated player: usually launches the front box whose colour has the most uncovered pixels,
-// waits while other bugs are still eating, and makes a random choice 10% of the time.
-function sim(g0,N,cols,R){
- const g=Int8Array.from(g0),ex=new Uint8Array(N*N),sets=Array.from({length:PAL.length},()=>new Set());let rem=N*N;
- const expose=i=>{if(!ex[i]&&g[i]>=0){ex[i]=1;sets[g[i]].add(i)}};
+// waits while other bugs are still eating, and makes a random choice 10% of the time
+// (50% on levels 1-20, so the first levels stay easy even for a child tapping at random).
+function sim(g0,N,cols,R,M){
+ // Like the game, bugs eat the uncovered pixel nearest the anthill (bottom middle), with a little randomness.
+ const g=Int8Array.from(g0),ex=new Uint8Array(N*N),pr=new Float32Array(N*N),H=Array.from({length:PAL.length},()=>[]);let rem=N*N;
+ for(let i=0;i<N*N;i++)pr[i]=Math.hypot(i%N-(N-1)/2,(i/N|0)-N*1.15)+R()*3;
+ const push=(h,i)=>{h.push(i);let k=h.length-1;while(k){const q=(k-1)>>1;if(pr[h[q]]<=pr[h[k]])break;[h[q],h[k]]=[h[k],h[q]];k=q}};
+ const pop=h=>{const top=h[0],last=h.pop();if(h.length){h[0]=last;let k=0;for(;;){const l=2*k+1,r=l+1;let m=k;if(l<h.length&&pr[h[l]]<pr[h[m]])m=l;if(r<h.length&&pr[h[r]]<pr[h[m]])m=r;if(m==k)break;[h[m],h[k]]=[h[k],h[m]];k=m}}return top};
+ const expose=i=>{if(!ex[i]&&g[i]>=0){ex[i]=1;push(H[g[i]],i)}};
  for(let i=0;i<N*N;i++){const x=i%N,y=i/N|0;if(!x||!y||x==N-1||y==N-1)expose(i)}
  const ptr=[0,0,0,0],slots=[null,null,null,null,null];let boxes=cols.reduce((s,c)=>s+c.length,0);
  for(let tick=0;tick<200000;tick++){
   for(;;){const f=slots.indexOf(null);if(f<0||!boxes)break;
    const fr=[0,1,2,3].filter(k=>ptr[k]<cols[k].length),top=k=>cols[k][ptr[k]][0];let p=-1;
-   if(R()<.1)p=fr[R()*fr.length|0];
-   else{const ok=fr.filter(k=>sets[top(k)].size>0);
-    if(ok.length){ok.sort((a,b)=>sets[top(b)].size-sets[top(a)].size);p=ok[0]}
-    else if(!slots.some(s=>s&&sets[s.c].size>0))p=fr[R()*fr.length|0]}
+   if(R()<M)p=fr[R()*fr.length|0];
+   else{const ok=fr.filter(k=>H[top(k)].length>0);
+    if(ok.length){ok.sort((a,b)=>H[top(b)].length-H[top(a)].length);p=ok[0]}
+    else if(!slots.some(s=>s&&H[s.c].length>0))p=fr[R()*fr.length|0]}
    if(p<0)break;const[c,n]=cols[p][ptr[p]++];boxes--;slots[f]={c,left:n}}
   let any=false;
-  for(let s=0;s<5;s++){const sl=slots[s];if(!sl)continue;const st=sets[sl.c];if(!st.size)continue;
-   const i=st.values().next().value;st.delete(i);g[i]=-1;rem--;any=true;const x=i%N,y=i/N|0;
+  for(let s=0;s<5;s++){const sl=slots[s];if(!sl)continue;const h=H[sl.c];if(!h.length)continue;
+   const i=pop(h);g[i]=-1;rem--;any=true;const x=i%N,y=i/N|0;
    if(x>0)expose(i-1);if(x<N-1)expose(i+1);if(y>0)expose(i-N);if(y<N-1)expose(i+N);
    if(--sl.left==0)slots[s]=null}
   if(!rem)return true;
   if(!any&&(slots.every(s=>s)||!boxes))return false}
  return false}
-function rate(g,N,cols,runs,seed){const R=mr(seed);let w=0;for(let k=0;k<runs;k++)if(sim(g,N,cols,R))w++;return w/runs}
+let MIST=.1;
+function rate(g,N,cols,runs,seed){const R=mr(seed);let w=0;for(let k=0;k<runs;k++)if(sim(g,N,cols,R,MIST))w++;return w/runs}
 function rle(g){let s='',i=0;while(i<g.length){let j=i;while(j<g.length&&g[j]==g[i])j++;s+=String.fromCharCode(65+g[i])+(j-i>1?j-i:'');i=j}return s}
 window.makeLevel=(lv,N,tgt,SEEDS=5)=>{
+ MIST=lv<=20?.5:.1;
  const art=ARTS[lv-1],g=paint(N,art);
  let best=null;
  for(const t of[-1.2,-.8,-.4,0,.2,.4,.7,1,1.4,1.8,2.2])for(let sd=1;sd<=SEEDS;sd++){
