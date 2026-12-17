@@ -492,10 +492,10 @@ function addSlot(){S.sc++;S.slots.push(null);S.lg.slots.push(null);S.over=isOver
 function lose(){S.state='lose';S.shk=.4;beep(300,.15);setTimeout(()=>beep(200,.3),150);
  show(`${hero('sad','wob')}<h2>${t('stuck')}</h2><p>${t('stuckP')}</p>${S.extra?'':`<button class="big" id="more">${canReward()&&!noAds?'🎬 '+t('adSlot'):t('more')}</button>`}<button class="big alt" id="retry">${t('retry')}</button><button class="big alt" id="tomap">${t('map')}</button>`);
  if(!S.extra)$('more').onclick=async()=>{if(canReward()&&!noAds&&!(await watchAd()))return;if(S.extra||S.state!='lose')return;S.extra=true;addSlot();S.state='play';S.stuck=0;hide();renderUI()};
- $('retry').onclick=()=>{hide();build(S.lv)};$('tomap').onclick=openMap}
+ $('retry').onclick=async()=>{hide();await retryAd(S.lv);build(S.lv)};$('tomap').onclick=openMap}
 $('pause').onclick=()=>{if(S.state!='play')return;paused=true;
  show(`<h2>${t('paused')}</h2><p>${t('level',S.lv)}</p><button class="big" id="res">${t('resume')}</button><button class="big alt" id="rst">${t('restart')}</button><button class="big alt" id="home">${t('map')}</button>`);
- $('res').onclick=()=>{paused=false;hide()};$('rst').onclick=()=>{paused=false;hide();build(S.lv)};$('home').onclick=openMap};
+ $('res').onclick=()=>{paused=false;hide()};$('rst').onclick=async()=>{hide();await retryAd(S.lv);paused=false;build(S.lv)};$('home').onclick=openMap};
 $('spd').onclick=()=>{speed=speed>1?1:2;$('spd').classList.toggle('on',speed>1)};
 
 /* ---------- sound ---------- */
@@ -629,7 +629,7 @@ function dailyDot(){const b=$('dailyBtn');b.querySelector('i')?.remove();if(dail
 /* ---------- ads & purchases: Android app only, the web game has none ---------- */
 // Google's test IDs until the real AdMob IDs are set (also in android strings.xml: admob_app_id)
 const ADS={test:true,reward:'ca-app-pub-3940256099942544/5224354917',inter:'ca-app-pub-3940256099942544/1033173712',
- interFrom:10,interEvery:3,interGap:90e3};
+ interFrom:10,interEvery:3,interGap:90e3,retryFrom:3,retryGap:60e3};
 // Play Console product IDs and the prices shown until Play answers with local prices
 const IAP=[['remove_ads','$2.99'],['coins_500','$0.99'],['coins_3000','$3.99'],['powerups_pack','$1.99']];
 const NATIVE=!!window.Capacitor?.isNativePlatform?.();
@@ -660,11 +660,15 @@ async function watchAd(){if(busy)return false;busy=true;
 // between levels: from level 10, every 3 wins, at most once every 90 s, never after "remove ads"
 async function maybeInter(lv){if(!NATIVE||!adOk||noAds||lv<ADS.interFrom)return;
  if(++winsAd<ADS.interEvery||Date.now()-lastAd<ADS.interGap)return;
- if(!(await(iReady||Promise.resolve(false)))){prepI();return}
- winsAd=0;lastAd=Date.now();iReady=null;adSound(1);
+ if(await showInter())winsAd=0}
+// on "Try again" / "Restart level": from level 3, at most once a minute, never after "remove ads"
+async function retryAd(lv){if(!NATIVE||!adOk||noAds||lv<ADS.retryFrom||Date.now()-lastAd<ADS.retryGap)return;await showInter()}
+async function showInter(){
+ if(!(await(iReady||Promise.resolve(false)))){prepI();return false}
+ lastAd=Date.now();iReady=null;adSound(1);
  await new Promise(async res=>{const hs=[];const fin=()=>{hs.forEach(h=>h.remove());adSound(0);res()};
   hs.push(await AdMob.addListener('interstitialAdDismissed',fin));hs.push(await AdMob.addListener('interstitialAdFailedToShow',fin));
-  AdMob.showInterstitial().catch(fin)});prepI()}
+  AdMob.showInterstitial().catch(fin)});prepI();return true}
 // one free power-up a day for watching an ad
 const adPuReady=()=>store.get('bf-adpu','')!=dayStr(new Date());
 /* purchases */

@@ -89,4 +89,5 @@ Let Play convert the USD price to other countries (it shows local prices in the 
 
 - Rewarded: "Add an extra slot" when stuck (free for Remove-ads buyers), "+coins" doubling after a win, one free power-up a day in the shop.
 - Interstitial: after a win, from level 10, every 3 wins, at most once every 90 seconds; never for Remove-ads buyers.
+- Interstitial on "Try again" / "Restart level": from level 3, at most once a minute; never for Remove-ads buyers.
 - AdMob IDs: put the app ID in `android/app/src/main/res/values/strings.xml` (`admob_app_id`) and the two ad unit IDs in `index.html` (`const ADS`), then set `test:false`.

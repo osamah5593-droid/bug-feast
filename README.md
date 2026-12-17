@@ -76,5 +76,6 @@ jarsigner -keystore bugfeast-upload.jks app-release.aab upload
 - **AdMob** (`@capacitor-community/admob`): نموذج موافقة UMP عند التشغيل، وبعدها:
   - إعلان بمكافأة: خانة إضافية لما تعلق (مجانية لمن اشترى إزالة الإعلانات)، مضاعفة عملات الفوز، مساعدة مجانية مرة باليوم في المتجر.
   - إعلان بين المراحل: من المرحلة 10، كل 3 انتصارات، وبين كل إعلانين 90 ثانية على الأقل، وما يظهر لمن اشترى `remove_ads`.
+  - إعلان عند «أعد المرحلة» و«إعادة المرحلة»: من المرحلة 3، مرة كل دقيقة بالأكثر، وما يظهر لمن اشترى `remove_ads`.
   - المعرّفات الحالية تجريبية من Google. للحقيقية: `admob_app_id` في `android/app/src/main/res/values/strings.xml`، ومعرّفا الوحدتين في `const ADS` داخل `index.html` مع `test:false`.
 - **Google Play Billing** (`@capgo/native-purchases`): تبويب «المتجر» فيه `remove_ads` ‏(2.99$)، `coins_500` ‏(0.99$)، `coins_3000` ‏(3.99$)، `powerups_pack` ‏(1.99$، 5 من كل مساعدة)، وزر استرجاع المشتريات. الأسعار المحلية تجي من Play.
