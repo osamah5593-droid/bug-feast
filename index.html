@@ -270,7 +270,7 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1)
 // Rules (same code as tools/core.js): a box eats any showing pixel of its colour, always the one
 // nearest the anthill; boxes in the slots take turns one pixel each until none can eat. The result
 // is worked out at once when a box is tapped (so it never depends on timing) and then animated.
-function rankOf(N){const NN=N*N,r=new Float64Array(NN);for(let i=0;i<NN;i++){const x=i%N,y=i/N|0,dx=2*x-(N-1),dy=2*(N+2)-2*y;r[i]=(dx*dx+dy*dy)*NN+i}return r}
+function rankOf(N,h=0){const NN=N*N,r=new Float64Array(NN);for(let i=0;i<NN;i++){const x=i%N,y=i/N|0,dx=2*x-(N-1)-h,dy=2*(N+2)-2*y;r[i]=(dx*dx+dy*dy)*NN+i}return r}
 function newState(g,N,rank,sc){const NN=N*N,st={eat:new Uint8Array(NN),inq:new Uint8Array(NN),hp:[],slots:Array(sc).fill(null)};for(let i=0;i<NN;i++){const x=i%N,y=i/N|0;if(!x||!y||x==N-1||y==N-1)hpush(st,g[i],i,rank)}return st}
 function hpush(st,c,i,rank){st.inq[i]=1;const h=(st.hp[c]??=[]);h.push(i);let k=h.length-1;while(k){const p=(k-1)>>1;if(rank[h[p]]<=rank[i])break;h[k]=h[p];k=p}h[k]=i}
 function hpop(h,rank){const top=h[0],last=h.pop();if(h.length){let k=0;const n=h.length;for(;;){let a=2*k+1;if(a>=n)break;if(a+1<n&&rank[h[a+1]]<rank[h[a]])a++;if(rank[h[a]]>=rank[last])break;h[k]=h[a];k=a}h[k]=last}return top}
@@ -281,7 +281,7 @@ function build(lv){
  seed=lv*7919+13;
  const L=LEVELS[lv-1],N=L.N,grid=decode(L.g,N);
  const cols=L.c.map(col=>col.map(([c,n])=>({c,n})));
- const sc=L.s||3,rank=rankOf(N);
+ const sc=L.s||3,rank=rankOf(N,L.h||0);
  S={lv,N,grid,cols,rank,lg:newState(grid,N,rank,sc),evq:[],cool:0,over:false,slots:Array(sc).fill(null),sc,bugs:[],crumbs:[],left:N*N,state:'play',extra:false,stuck:0,t:0,miss:0,launched:0,combo:0,lastEat:-1,x2:false,shielded:false,magged:false,shk:0};
  document.body.dataset.w=Math.floor((lv-1)/20)%5;renderPU();
  $('lvl').textContent=t('level',lv);S.name=lang=='ar'?L.n:L.e||L.n;S.L=L;

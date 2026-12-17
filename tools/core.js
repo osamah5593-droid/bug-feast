@@ -6,7 +6,8 @@
 // never on timing. Boxes in the slots take turns, one pixel each, until none can eat.
 // A slot frees when its box has eaten all its pixels. Lose: every slot is full
 // and none can eat.
-function rankOf(N) { const NN = N * N, r = new Float64Array(NN); for (let i = 0; i < NN; i++) { const x = i % N, y = i / N | 0, dx = 2 * x - (N - 1), dy = 2 * (N + 2) - 2 * y; r[i] = (dx * dx + dy * dy) * NN + i } return r }
+// h (per level, levels.json `h`) shifts the point the bugs head for sideways, in half pixels
+function rankOf(N, h = 0) { const NN = N * N, r = new Float64Array(NN); for (let i = 0; i < NN; i++) { const x = i % N, y = i / N | 0, dx = 2 * x - (N - 1) - h, dy = 2 * (N + 2) - 2 * y; r[i] = (dx * dx + dy * dy) * NN + i } return r }
 function newState(g, N, rank, sc) {
   const NN = N * N, st = { eat: new Uint8Array(NN), inq: new Uint8Array(NN), hp: [], slots: Array(sc).fill(null) };
   for (let i = 0; i < NN; i++) { const x = i % N, y = i / N | 0; if (!x || !y || x == N - 1 || y == N - 1) hpush(st, g[i], i, rank) }

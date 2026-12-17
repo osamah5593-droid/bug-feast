@@ -18,6 +18,7 @@ const path = require('path');
 const FILE = path.join(__dirname, '..', 'levels.json');
 
 const SLOTS = 3;
+const TEMP = +process.env.TEMP || 0.3; // search temperature (accepting worse moves)
 const CAP = +process.env.CAP || 15000, HUGE = 1e18, TOO_MANY = new Error('too many states');
 const WAYS = lv => (lv <= 20 ? 100 : Math.max(20, 90 - 10 * Math.floor((lv - 21) / 5)));
 const RATIO = lv => (lv <= 20 ? 0.99 : Math.max(0.2, 0.95 - 0.05 * Math.floor((lv - 21) / 5)));
@@ -46,8 +47,8 @@ function makeBoxes(g, N, B) {
 
 // counts winning orders exactly: walk all interleavings of the 4 columns,
 // merging orders that reach the same state (eaten pixels + slots).
-function solver(N, boxes, g) {
-  const rank = rankOf(N), NN = N * N, zh = new Int32Array(2 * NN); for (let i = 0; i < 2 * NN; i++) zh[i] = (rnd() * 4294967296) | 0;
+function solver(N, boxes, g, h = 0) {
+  const rank = rankOf(N, h), NN = N * N, zh = new Int32Array(2 * NN); for (let i = 0; i < 2 * NN; i++) zh[i] = (rnd() * 4294967296) | 0;
   const hash = a => { let h1 = 2166136261, h2 = 5381; for (let i = 0; i < a.length; i++) if (a[i]) { h1 = Math.imul(h1 ^ i, 16777619); h2 = (h2 * 33 + i) | 0 } return h1 + ':' + h2 };
   const full = st => st.slots.every(s => s);
   function place(st, b) { const s2 = cloneState(st), k = s2.slots.indexOf(null); s2.slots[k] = { c: boxes[b].c, left: boxes[b].n }; settle(s2, g, N, rank); return s2 }
@@ -73,8 +74,27 @@ function solver(N, boxes, g) {
     };
     const st0 = newState(g, N, rank, SLOTS); st0.zh = zh; st0.h1 = 0; st0.h2 = 0; const r = rec([0, 0, 0, 0], st0, 0); run.states = memo.size; return r;
   }
-  // ways with a cap on the work: arrangements with a huge count come back as HUGE
-  const capped = (c, cap = CAP) => { try { return run(c, 'ways', cap) } catch (e) { if (e === TOO_MANY) return HUGE; throw e } };
+  // too many to count: estimate from random plays (share of wins x number of orders)
+  const lf = n => { let r = 0; for (let k = 2; k <= n; k++) r += Math.log(k); return r };
+  // Knuth's estimator: walk down the tree of taps that don't lose at once,
+  // weight = product of the choices met; the mean over walks estimates the count
+  function estimate(cols, n = 40) {
+    const L = cols.map(c => c.length), B = L.reduce((a, b) => a + b); let sum = 0;
+    for (let t = 0; t < n; t++) {
+      let st = newState(g, N, rank, SLOTS); const p = [0, 0, 0, 0]; let wt = 1;
+      for (let u = 0; u < B; u++) {
+        const opts = [];
+        for (let k = 0; k < 4; k++) if (p[k] < L[k]) { const s2 = cloneState(st), b = boxes[cols[k][p[k]]]; s2.slots[s2.slots.indexOf(null)] = { c: b.c, left: b.n }; settle(s2, g, N, rank);
+          if (u + 1 == B ? s2.slots.every(s => !s) : !s2.slots.every(s => s)) opts.push({ k, s2 }) }
+        if (!opts.length) { wt = 0; break }
+        wt *= opts.length; const o = opts[Math.floor(rnd() * opts.length)]; p[o.k]++; st = o.s2;
+      }
+      sum += wt;
+    }
+    return Math.max(CAP, sum / n);
+  }
+  // ways with a cap on the work: arrangements with a huge count come back as an estimate
+  const capped = (c, cap = CAP) => { try { return run(c, 'ways', cap) } catch (e) { if (e === TOO_MANY) return HUGE + estimate(c); throw e } };
   return { capped, ways: c => capped(c), exact: c => run(c, 'ways'), smart: c => run(c, 'smart'), run };
 }
 
@@ -102,7 +122,7 @@ function startArrangement(B, S) {
   { const c = [[], [], [], []]; let i = 0; for (let k = 1; k < 4; k++) for (let j = 0; j < m; j++) c[k].push(i++); while (i < B) c[0].push(i++); shapes.push(c) }
   if (!S) return shapes[0];
   let best = shapes[0], bw = Infinity;
-  for (let cap = CAP; bw >= HUGE || bw == Infinity; cap *= 3) { for (const c of shapes) { const w = S.capped(c, cap); if (w && w < bw) { bw = w; best = c } } if (cap > 2e6) break }
+  for (const c of shapes) { let w = S.capped(c); if (w >= HUGE) w -= HUGE; if (w && w < bw) { bw = w; best = c } }
   return best;
 }
 function mutate(cols, B) {
@@ -124,34 +144,43 @@ function neighbours(cols, B) {
 function solveLevel(L, lv, budget = 1, fewer = 0) {
   const T = WAYS(lv), N = L.N, g = decode(L.g, N);
   seed = lv * 7919 + 1 + (+process.env.SEED || 0);
-  const M0 = makeBoxes(g, N, BOXES(lv) - fewer), M = { boxes: refOrder(N, M0.boxes, g).map(b => M0.boxes[b]) }, S = solver(N, M.boxes, g), goal = RATIO(lv), B = M.boxes.length;
-  let best = null, near = null;
+  const M0 = makeBoxes(g, N, BOXES(lv) - fewer), M = { boxes: refOrder(N, M0.boxes, g).map(b => M0.boxes[b]) }, goal = RATIO(lv), B = M.boxes.length;
+  let S = solver(N, M.boxes, g), H = 0, best = null, near = null;
   const t0 = Date.now(), limit = 60000 * budget, time = () => Date.now() - t0 < limit;
   const spread = cols => { const l = cols.map(c => c.length); return (Math.max(...l) - Math.min(...l)) / B };
-  const cost = (w, sm, cols) => (w == 0 ? 60 : 0) + 3 * Math.abs(Math.log((w + 1) / (T + 1))) + Math.abs(sm - goal) + spread(cols);
+  const cost = (w, sm, cols) => (w == 0 ? 60 : 0) + 3 * Math.abs(Math.log(((w >= HUGE ? w - HUGE : w) + 1) / (T + 1))) + Math.abs(sm - goal) + spread(cols);
   for (let restart = 0; time() && !best; restart++) {
     // first get the count right (ways only, never 0), then tune the rest
     // restarts: kick the closest arrangement so far with a few random moves
     let cols = startArrangement(B, S);
-    if (near) { cols = near.cols; for (let k = 0; k < 3 + restart % 8; k++) cols = mutate(cols, B) }
+    if (near) { cols = near.cols; for (let k = 0; k < 3 + (restart * 3) % 20; k++) cols = mutate(cols, B) }
     let w = S.ways(cols), sm = 0, e = cost(w, 0.5, cols), stale = 0;
-    let itA = 0; for (let it = 0; time() && w != T && stale < 1500; it++) { itA = it; if (process.env.DBG && it % 500 == 0) console.log('A', it, w, stale, ((Date.now() - t0) / 1000).toFixed(0) + 's');
-      const c2 = mutate(cols, B), w2 = S.capped(c2, w < T * 1000 ? 3000 : CAP); if (!w2) { stale++; continue }
+    let itA = 0; for (let it = 0; time() && w != T && stale < 400; it++) { itA = it; if (process.env.DBG && it % 100 == 0) console.log('A', it, w, stale, ((Date.now() - t0) / 1000).toFixed(0) + 's');
+      const c2 = mutate(cols, B), w2 = S.capped(c2, w >= HUGE ? 2000 : w < T * 1000 ? 3000 : CAP); if (!w2) { stale++; continue }
       const e2 = cost(w2, 0.5, c2);
       if (e2 < e) stale = 0; else stale++;
-      if (e2 <= e || (!near && rnd() < 0.005)) { cols = c2; w = w2; e = e2 }
+      if (e2 <= e || rnd() < Math.exp(-(e2 - e) / TEMP)) { cols = c2; w = w2; e = e2 }
       if (!near || e < near.e) near = { cols, e };
     }
+    const pool = [];
     // close but not exact: wander among arrangements with a count near the target
-    if (w != T && near && near.e < 3 * Math.log(2.2) + 1 && time()) {
-      let c = near.cols; const hist = {};
-      for (let it = 0; it < 30000 && time(); it++) {
-        const c2 = mutate(c, B), w2 = S.capped(c2, 3000);
+    if (w != T && near && near.e < 3 * Math.log(4.5) + 1 && time()) {
+      let c = near.cols; const hist = {}; pool.push(c);
+      for (let it = 0; it < 300000 && Date.now() - t0 < limit * 0.5 && it < 3000; it++) {
+        const c2 = mutate(c, B), w2 = S.capped(c2, 1500);
         if (w2 == T) { cols = c2; w = T; break }
-        if (w2 >= T / 2 && w2 <= T * 2) c = c2;
+        if (w2 >= T / 4 && w2 <= T * 4) { c = c2; if (pool.length < 12 && w2 != pool[pool.length - 1].w) { c2.w = w2; pool.push(c2) } }
         if (process.env.DBG) (hist[w2 >= HUGE ? 'H' : w2] = (hist[w2 >= HUGE ? 'H' : w2] || 0) + 1);
       }
       if (process.env.DBG) console.log('walk', JSON.stringify(Object.entries(hist).sort((a, b) => b[1] - a[1]).slice(0, 25)));
+    }
+    // still not exact: shift where the bugs head (h) for the closest arrangements
+    if (w != T && pool.length && time()) {
+      if (process.env.DBG) console.log('h-phase pool', pool.length, pool.map(c => c.w).join(','), ((Date.now() - t0) / 1000).toFixed(0) + 's');
+      const hs = []; for (let h = -N; h <= N; h++) if (h) hs.push(h);
+      for (const h of hs.sort(() => rnd() - 0.5)) { const S2 = solver(N, M.boxes, g, h);
+        for (const c of pool) { if (S2.capped(c, 3000) == T) { S = S2; H = h; cols = c; w = T; break } }
+        if (w == T || !time()) break }
     }
     // close but not exact: try every single move around the closest ones (beam)
     if (w != T && near && time()) {
@@ -192,11 +221,11 @@ function solveLevel(L, lv, budget = 1, fewer = 0) {
       const c2 = mutate(cols, B); if (S.ways(c2) != T) continue;
       const s2 = S.smart(c2), q2 = Math.abs(s2 - goal) + spread(c2) * 0.5; if (q2 <= q) { cols = c2; sm = s2; q = q2 }
     }
-    if (!best || q < best.q) best = { q, cols, sm };
+    if (!best || q < best.q) best = { q, cols, sm, H };
   }
   if (!best) return null;
   const c = best.cols.map(col => col.map(id => [M.boxes[id].c, M.boxes[id].n]));
-  const out = { ...L, c, s: SLOTS, w: T, sm: Math.round(best.sm * 100) };
+  const out = { ...L, c, s: SLOTS, w: T, sm: Math.round(best.sm * 100) }; if (best.H) out.h = best.H; else delete out.h;
   delete out.tot; delete out.o; return out;
 }
 
