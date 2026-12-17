@@ -1,0 +1,11 @@
+{
+  "appId": "com.osamah.bugfeast",
+  "appName": "Bug Feast",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#2ec4b6"
+  },
+  "plugins": {
+    "SystemBars": { "style": "DARK" }
+  }
+}

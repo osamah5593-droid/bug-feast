@@ -52,3 +52,19 @@
 node tools/gen.js only 101
 node tools/ways.js 101
 ```
+
+## تطبيق أندرويد (Google Play)
+
+التطبيق مبني بـ Capacitor: نفس اللعبة داخل تطبيق، تشتغل بدون إنترنت (حتى الخط موجود في `fonts/`).
+
+- `capacitor.config.json` و `android/`: مشروع أندرويد (اسم الحزمة `com.osamah.bugfeast`).
+- `tools/build-www.js`: ينسخ اللعبة إلى `www/` قبل البناء.
+- `assets/`: الأيقونة وشاشة البداية (تتولد منها صور أندرويد بـ `npx @capacitor/assets generate --android`).
+- `.github/workflows/android.yml`: يبني التطبيق في GitHub مع كل تعديل على اللعبة، ويطلع `app-release.aab` (لـ Google Play) و `app-debug.apk` (للتجربة على الجوال) في صفحة Actions.
+- رقم النسخة يزيد تلقائياً مع كل بناء.
+
+مفتاح الرفع (upload key) **ما ينحفظ في المستودع**. إذا أضفت الأسرار `BF_KEYSTORE_B64` و `BF_STORE_PASSWORD` و `BF_KEY_ALIAS` و `BF_KEY_PASSWORD` في إعدادات المستودع (Settings → Secrets and variables → Actions) ينوقّع الملف تلقائياً. بدونها، وقّعه بـ:
+
+```
+jarsigner -keystore bugfeast-upload.jks app-release.aab upload
+```

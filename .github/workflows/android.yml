@@ -1,0 +1,42 @@
+# Builds the Android app (Capacitor) from the web game.
+# Output: app-release.aab for Google Play and app-debug.apk to try on a phone.
+# If the repository has the secrets BF_KEYSTORE_B64, BF_STORE_PASSWORD, BF_KEY_ALIAS
+# and BF_KEY_PASSWORD, the .aab is signed with the upload key; otherwise it is
+# left unsigned (sign it with jarsigner before uploading).
+name: Android app
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'levels.json', 'fonts/**', 'android/**', 'capacitor.config.json', 'package*.json', 'tools/build-www.js', '.github/workflows/android.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      BF_VERSION_CODE: ${{ github.run_number }}
+      BF_VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run build:www && npx cap sync android
+      - name: Upload key (if set)
+        env: { KEY_B64: '${{ secrets.BF_KEYSTORE_B64 }}' }
+        run: |
+          if [ -n "$KEY_B64" ]; then echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"; echo "BF_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"; fi
+      - name: Build
+        working-directory: android
+        env:
+          BF_STORE_PASSWORD: ${{ secrets.BF_STORE_PASSWORD }}
+          BF_KEY_ALIAS: ${{ secrets.BF_KEY_ALIAS }}
+          BF_KEY_PASSWORD: ${{ secrets.BF_KEY_PASSWORD }}
+        run: chmod +x gradlew && ./gradlew --no-daemon bundleRelease assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bug-feast-android-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/debug/*.apk

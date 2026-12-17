@@ -1,0 +1,15 @@
+{
+  "name": "bug-feast",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bug Feast: a pixel-eating colour puzzle. Web game + Android app (Capacitor).",
+  "scripts": {
+    "build:www": "node tools/build-www.js",
+    "sync": "npm run build:www && npx cap sync android"
+  },
+  "devDependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/cli": "9.2.0",
+    "@capacitor/core": "9.2.0"
+  }
+}
