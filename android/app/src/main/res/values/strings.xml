@@ -4,4 +4,6 @@
     <string name="title_activity_main">Bug Feast</string>
     <string name="package_name">com.osamah.bugfeast</string>
     <string name="custom_url_scheme">com.osamah.bugfeast</string>
+    <!-- Google's test app ID: replace with the real AdMob app ID -->
+    <string name="admob_app_id" translatable="false">ca-app-pub-3940256099942544~3347511713</string>
 </resources>
