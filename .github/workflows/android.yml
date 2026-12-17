@@ -2,13 +2,16 @@
 # Output: app-release.aab for Google Play and app-debug.apk to try on a phone.
 # If the repository has the secrets BF_KEYSTORE_B64, BF_STORE_PASSWORD, BF_KEY_ALIAS
 # and BF_KEY_PASSWORD, the .aab is signed with the upload key; otherwise it is
-# left unsigned (sign it with jarsigner before uploading).
+# left unsigned (sign it with jarsigner before uploading). Each build is also
+# attached to a GitHub release (android-1.0.N) for easy download.
 name: Android app
 on:
   push:
     branches: [main]
     paths: ['index.html', 'levels.json', 'fonts/**', 'android/**', 'capacitor.config.json', 'package*.json', 'tools/build-www.js', '.github/workflows/android.yml']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -40,3 +43,8 @@ jobs:
           path: |
             android/app/build/outputs/bundle/release/*.aab
             android/app/build/outputs/apk/debug/*.apk
+      - name: Release (download page for the files)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir out && cp android/app/build/outputs/bundle/release/app-release.aab out/bug-feast-${BF_VERSION_NAME}.aab && cp android/app/build/outputs/apk/debug/app-debug.apk out/bug-feast-${BF_VERSION_NAME}-test.apk
+          gh release create "android-${BF_VERSION_NAME}" out/* --title "Android ${BF_VERSION_NAME}" --notes "Built from ${GITHUB_SHA::7}. The .aab is for Google Play; the -test.apk installs directly on a phone for testing." --prerelease
