@@ -44,7 +44,6 @@ header{display:flex;align-items:center;gap:10px;padding:0 12px}
 .slot>svg{width:26px;height:26px;opacity:.3}
 .slot .box{position:absolute;inset:-2px;height:auto}
 .slot .bar{position:absolute;bottom:5px;right:8px;left:8px;height:6px;border-radius:3px;background:rgba(0,0,0,.3);overflow:hidden}
-.slot.zz::after{content:'💤';position:absolute;top:-10px;left:-6px;font-size:20px;animation:hop 1.2s ease-in-out infinite;z-index:2}
 .slot .bar i{display:block;height:100%;background:#fff;border-radius:3px}
 #hint{color:#ffe7cc;text-align:center;font-size:14px;min-height:22px;margin:4px 0}
 #queue{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;height:132px}
@@ -221,7 +220,7 @@ const TX={
   full:'All slots are full! Wait for the bugs to finish',none:'None left! Find more in the treasure chest or the shop',shdInfo:'The shield works by itself: if you get stuck, it gives you an extra slot',
   x2on:'Coins ×2 this level!',magNone:'The magnet sends a stuck box back, but no box is stuck right now',magOk:'Box sent back!',saved:'The shield saved you! Extra slot',
   tipNo:'Win without help to get ⭐⭐⭐',tipYes:'Smart play!',champ:'Champion!',allDoneP:n=>`You finished all ${n} levels. New levels coming soon.`,map:'Map',
-  wellDone:'Well done!',ate:n=>`The bugs ate the whole ${n}.`,next:'Next level',again:'Replay for stars',stuck:'Stuck!',stuckP:'Every slot holds a sleeping box 💤 that can\'t eat yet. Think about the order!',
+  wellDone:'Well done!',ate:n=>`The bugs ate the whole ${n}.`,next:'Next level',again:'Replay for stars',stuck:'Stuck!',stuckP:'Every slot is full and none of those colours can be reached yet. Think about the order!',
   more:'Add an extra slot',retry:'Try again',resume:'Resume',restart:'Restart level',
   dailyT:'Daily gift',dailyP:'Come back every day. The gift grows until day 7.',dailyGot:'You got today\'s gift. Come back tomorrow!',day:n=>`Day ${n}`,claim:n=>`Claim ${n}`,back:'Back',use:'Use',
   pu:'Power-ups',frames:'Frames',chestT:'Treasure chest',chestP:'Finish a level with ⭐⭐⭐ to get a key. 3 keys open the chest.',open:'Open',wow:'Wow!',nice:'Nice!',
@@ -235,7 +234,7 @@ const TX={
   full:'الخانات ممتلئة! انتظر حتى تنتهي الخنافس',none:'خلصت! تلقاها في صندوق الكنز أو المتجر',shdInfo:'الدرع يشتغل لحاله: لو علقت يعطيك خانة إضافية',
   x2on:'عملات هالمرحلة ×2!',magNone:'المغناطيس يرجّع صندوق عالق، وما فيه صندوق عالق الحين',magOk:'رجّعنا الصندوق مكانه!',saved:'الدرع أنقذك! خانة إضافية',
   tipNo:'حلها بدون مساعدات وتاخذ ⭐⭐⭐',tipYes:'لعب ذكي!',champ:'بطل!',allDoneP:n=>`خلصت كل المراحل الـ ${n}. مراحل جديدة قريباً.`,map:'الخريطة',
-  wellDone:'أحسنت!',ate:n=>`الخنافس أكلت «${n}» كاملة.`,next:'المرحلة التالية',again:'أعد المرحلة للنجوم',stuck:'علقت الخنافس!',stuckP:'كل الخانات فيها صناديق نايمة 💤 ما تقدر تاكل. فكّر بالترتيب!',
+  wellDone:'أحسنت!',ate:n=>`الخنافس أكلت «${n}» كاملة.`,next:'المرحلة التالية',again:'أعد المرحلة للنجوم',stuck:'علقت الخنافس!',stuckP:'كل الخانات مليانة، وألوانها ما توصل لها الخنافس الحين. فكّر بالترتيب!',
   more:'أضف خانة إضافية',retry:'أعد المرحلة',resume:'متابعة',restart:'إعادة المرحلة',
   dailyT:'الهدية اليومية',dailyP:'ارجع كل يوم، والهدية تكبر لين اليوم السابع.',dailyGot:'استلمت هدية اليوم. ارجع بكرة!',day:n=>`اليوم ${n}`,claim:n=>`استلم ${n}`,back:'رجوع',use:'اختر',
   pu:'المساعدات',frames:'البراويز',chestT:'صندوق الكنز',chestP:'خلّص مرحلة بـ ⭐⭐⭐ وتاخذ مفتاح. 3 مفاتيح تفتح الصندوق.',open:'افتح',wow:'وااو!',nice:'حلو!',
@@ -267,16 +266,23 @@ const pick=a=>a[Math.floor(rnd()*a.length)];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
 /* ---------- level setup ---------- */
-// Levels come from levels.json (made by tools/gen.js): picture as run-length letters, boxes per column.
+// Levels come from levels.json (made by tools/gen.js + tools/ways.js): picture as run-length letters, boxes per column.
+// Rules (same code as tools/core.js): a box eats any showing pixel of its colour, always the one
+// nearest the anthill; boxes in the slots take turns one pixel each until none can eat. The result
+// is worked out at once when a box is tapped (so it never depends on timing) and then animated.
+function rankOf(N){const NN=N*N,r=new Float64Array(NN);for(let i=0;i<NN;i++){const x=i%N,y=i/N|0,dx=2*x-(N-1),dy=2*(N+2)-2*y;r[i]=(dx*dx+dy*dy)*NN+i}return r}
+function newState(g,N,rank,sc){const NN=N*N,st={eat:new Uint8Array(NN),inq:new Uint8Array(NN),hp:[],slots:Array(sc).fill(null)};for(let i=0;i<NN;i++){const x=i%N,y=i/N|0;if(!x||!y||x==N-1||y==N-1)hpush(st,g[i],i,rank)}return st}
+function hpush(st,c,i,rank){st.inq[i]=1;const h=(st.hp[c]??=[]);h.push(i);let k=h.length-1;while(k){const p=(k-1)>>1;if(rank[h[p]]<=rank[i])break;h[k]=h[p];k=p}h[k]=i}
+function hpop(h,rank){const top=h[0],last=h.pop();if(h.length){let k=0;const n=h.length;for(;;){let a=2*k+1;if(a>=n)break;if(a+1<n&&rank[h[a+1]]<rank[h[a]])a++;if(rank[h[a]]>=rank[last])break;h[k]=h[a];k=a}h[k]=last}return top}
+function settle(st,g,N,rank,ev){const NN=N*N;for(let any=true;any;){any=false;for(let si=0;si<st.slots.length;si++){const s=st.slots[si];if(!s)continue;const h=st.hp[s.c];if(!h||!h.length)continue;
+ const p=hpop(h,rank);st.eat[p]=1;s.left--;any=true;if(ev)ev.push([si,p]);const x=p%N;for(const j of[x?p-1:-1,x<N-1?p+1:-1,p-N,p+N])if(j>=0&&j<NN&&!st.inq[j])hpush(st,g[j],j,rank);if(s.left<=0)st.slots[si]=null}}}
 function decode(t,N){const g=new Int8Array(N*N);let i=0;for(const m of t.matchAll(/([A-X])(\d*)/g)){const n=m[2]?+m[2]:1;g.fill(m[1].charCodeAt(0)-65,i,i+n);i+=n}return g}
 function build(lv){
  seed=lv*7919+13;
  const L=LEVELS[lv-1],N=L.N,grid=decode(L.g,N);
- const cols=L.c.map(col=>col.map(([c,n,id])=>({c,n,id:id??-1})));
- // each box owns a fixed group of pixels (owner map); old levels: a box eats any pixel of its colour
- let pix=null;if(L.o){pix=[];let i=0;for(const m of L.o.matchAll(/(\D)(\d*)/g)){const id=m[1].charCodeAt(0)-192,n=m[2]?+m[2]:1;const a=(pix[id]??=[]);for(let k=0;k<n;k++)a.push(i+k);i+=n}}
- const sc=L.s||5;
- S={lv,N,grid,cols,pix,slots:Array(sc).fill(null),sc,res:new Uint8Array(N*N),bugs:[],crumbs:[],left:N*N,state:'play',extra:false,stuck:0,t:0,miss:0,launched:0,combo:0,lastEat:-1,x2:false,shielded:false,magged:false,shk:0};
+ const cols=L.c.map(col=>col.map(([c,n])=>({c,n})));
+ const sc=L.s||3,rank=rankOf(N);
+ S={lv,N,grid,cols,rank,lg:newState(grid,N,rank,sc),evq:[],cool:0,over:false,slots:Array(sc).fill(null),sc,bugs:[],crumbs:[],left:N*N,state:'play',extra:false,stuck:0,t:0,miss:0,launched:0,combo:0,lastEat:-1,x2:false,shielded:false,magged:false,shk:0};
  document.body.dataset.w=Math.floor((lv-1)/20)%5;renderPU();
  $('lvl').textContent=t('level',lv);S.name=lang=='ar'?L.n:L.e||L.n;S.L=L;
  renderUI();resize();
@@ -307,18 +313,19 @@ const BUG_ICON='<svg viewBox="0 0 24 24"><g stroke="#2f3542" stroke-width="1.6" 
 const box=(b,i,front)=>`<button class="box" style="--c:${PAL[b.c]}" data-col="${i}" ${front?`aria-label="${t('boxA',b.n)}"`:'tabindex="-1" aria-hidden="true"'}><b>${b.n}</b>${front?BUG_ICON:''}</button>`;
 function renderUI(){
  $('slots').style.setProperty('--sc',S.sc);setTimeout(()=>S.slots.forEach(s=>{if(s)s.isNew=false}),0);
- $('slots').innerHTML=S.slots.map(s=>`<div class="slot">${s?`<div class="box${s.isNew?' new':''}" style="--c:${PAL[s.c]}"><b>${s.left}</b></div><div class="bar"><i style="width:${s.left/s.n*100}%"></i></div>`:BUG_ICON}</div>`).join('');
+ $('slots').innerHTML=S.slots.map(s=>`<div class="slot">${s?`<div class="box${s.isNew?' new':''}" style="--c:${PAL[s.c]}"><b>${s.show}</b></div><div class="bar"><i style="width:${s.show/s.n*100}%"></i></div>`:BUG_ICON}</div>`).join('');
 $('queue').innerHTML=S.cols.map((col,i)=>`<div class="col">${col.length?col.slice(0,3).map((b,k)=>box(b,i,k==0)).join(''):'<div class="empty"></div>'}</div>`).join('');
  if(S.lv==1&&!S.launched&&S.cols[0].length)$('queue').firstElementChild.insertAdjacentHTML('beforeend',HAND);
 }
 const HAND='<svg class="hand" viewBox="0 0 48 48"><path d="M18 22V8a3.5 3.5 0 0 1 7 0v12l9.5 1.6a4 4 0 0 1 3.3 4.6L36 37a7 7 0 0 1-7 6H24a8 8 0 0 1-6.3-3.1l-7.4-9.6a3 3 0 0 1 4.5-3.9z" fill="#fff" stroke="#2f3542" stroke-width="2.5" stroke-linejoin="round"/><path d="M25 21v7M30 22v6" stroke="#2f3542" stroke-width="2" stroke-linecap="round"/></svg>';
-function updSlots(){const els=$('slots').children;S.slots.forEach((s,i)=>{if(!s||!els[i])return;els[i].classList.toggle('zz',!s.fly&&!canEat(s));const b=els[i].querySelector('b'),bar=els[i].querySelector('i');if(b)b.textContent=s.left;if(bar)bar.style.width=(s.left/s.n*100)+'%'})}
+function updSlots(){const els=$('slots').children;S.slots.forEach((s,i)=>{if(!s||!els[i])return;const b=els[i].querySelector('b'),bar=els[i].querySelector('i');if(b)b.textContent=s.show;if(bar)bar.style.width=(s.show/s.n*100)+'%'})}
 $('queue').addEventListener('click',e=>{
  const b=e.target.closest('.box');if(!b||b.dataset.col==null||S.state!='play'||paused)return;
  const col=S.cols[+b.dataset.col];if(!col.length)return;
- const free=S.slots.indexOf(null);
+ const free=S.lg.slots.indexOf(null);
  if(free<0){S.shk=.25;b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),300);hint(t('full'));return}
- const bx=col.shift();S.launched++;if(!canEat(bx))S.miss++;S.slots[free]={isNew:true,c:bx.c,id:bx.id,n:bx.n,left:bx.n,fly:0,cool:0,col:+b.dataset.col};S.stuck=0;
+ if(S.slots[free])flush();
+ const bx=col.shift();S.launched++;if(!canEat(bx))S.miss++;place(free,{isNew:true,c:bx.c,n:bx.n,left:bx.n,show:bx.n,col:+b.dataset.col});
  for(let k=0;k<10;k++)S.crumbs.push({x:holeX+(rnd()-.5)*50,y:holeY+4,vx:(rnd()-.5)*120,vy:-30-rnd()*70,l:.45+rnd()*.2,c:'rgba(205,165,120,.85)',r:0,s:3+rnd()*4,dust:1});
  beep(520,.06);renderUI();hint('');
 });
@@ -330,9 +337,9 @@ $('pu').addEventListener('click',e=>{const b=e.target.closest('.pu');if(!b||S.st
  if(!pu[id]){hint(t('none'));beep(220,.1);return}
  if(id=='shd'){hint(t('shdInfo'));return}
  if(id=='x2'){S.x2=true;usePU('x2');hint(t('x2on'));sparks(holeX,holeY-20,14,['#ffd43b','#ffc61a','#fff']);beep(880,.08);setTimeout(()=>beep(1320,.12),90);return}
- let k=-1;S.slots.forEach((s,i)=>{if(k<0&&s&&!s.fly&&!canEat(s))k=i});
+ flush();let k=-1;S.lg.slots.forEach((s,i)=>{if(k<0&&s&&!canEat(s))k=i});
  if(k<0){hint(t('magNone'));return}
- const s=S.slots[k];S.cols[s.col].unshift({c:s.c,id:s.id,n:s.left});S.slots[k]=null;S.stuck=0;S.magged=true;usePU('mag');
+ const s=S.lg.slots[k];S.cols[s.col].unshift({c:s.c,n:s.left});S.lg.slots[k]=null;S.slots[k]=null;S.over=isOver();S.stuck=0;S.magged=true;usePU('mag');
  sparks(holeX,holeY-20,16,['#ff4757','#dfe4ea','#fff']);beep(700,.08);setTimeout(()=>beep(500,.1),80);renderUI();hint(t('magOk'))});
 function sparks(x,y,n,cols){for(let k=0;k<n;k++){const a=rnd()*7,v=120+rnd()*220;S.crumbs.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-120,l:.7+rnd()*.4,c:cols[k%cols.length],r:rnd()*6,s:4+rnd()*4,st:1})}}
 
@@ -353,48 +360,41 @@ function resize(){
 }
 const ro=new ResizeObserver(()=>{resize();if(!$('map').classList.contains('hide'))drawMap(true)});ro.observe($('stage'));
 
-function exposed(i){const N=S.N,x=i%N,y=i/N|0;if(!x||!y||x==N-1||y==N-1)return true;const g=S.grid;return g[i-1]<0||g[i+1]<0||g[i-N]<0||g[i+N]<0}
-function target(b){
- const N=S.N,g=S.grid,own=pixelsOf(b),c=b.c;let best=-1,bd=1e9;
- for(const i of own||g.keys()){if(g[i]<0||g[i]!=c||S.res[i]||!exposed(i))continue;const x=i%N,y=i/N|0;const d=Math.hypot(ox+(x+.5)*cell-holeX,oy+(y+.5)*cell-holeY)+rnd()*cell*3;if(d<bd){bd=d;best=i}}
- return best;
-}
-const pixelsOf=b=>S.pix&&b.id>=0?S.pix[b.id]:null;
-function canEat(b){const g=S.grid,own=pixelsOf(b);if(own){for(const i of own)if(g[i]>=0&&!S.res[i]&&exposed(i))return true;return false}
- const N=S.N;for(let i=0;i<N*N;i++)if(g[i]==b.c&&!S.res[i]&&exposed(i))return true;return false}
+const canEat=b=>{const h=S.lg.hp[b.c];return!!(h&&h.length)};
+// put a box in a slot: work out what it (and the others) eat now, then queue the bites for animation
+function place(si,o){S.slots[si]=o;S.lg.slots[si]=o;const objs=S.lg.slots.slice(),ev=[];settle(S.lg,S.grid,S.N,S.rank,ev);
+ for(const[k,p]of ev)S.evq.push({s:objs[k],p});S.over=isOver();S.stuck=0}
+// lost: every slot full (none of them can eat), or no boxes left and some can't finish
+const isOver=()=>S.lg.slots.every(x=>x)||(S.cols.every(c=>!c.length)&&S.lg.slots.some(x=>x));
+// finish all queued bites at once (a new box needs the slot right now)
+function flush(){for(const b of S.bugs)if(!b.ph)bite(b.s,b.t);S.bugs=[];for(const e of S.evq)bite(e.s,e.p);S.evq=[];renderUI()}
+function bite(s,p){S.grid[p]=-1;S.left--;s.show--;if(s.show<=0){const k=S.slots.indexOf(s);if(k>=0)S.slots[k]=null;return true}return false}
 
 /* ---------- loop ---------- */
-let last=performance.now(),uiT=0,zzT=0;
+let last=performance.now(),uiT=0;
 function step(dt){
  if(S.state!='play')return;
  S.t+=dt;
- S.slots.forEach((s,si)=>{
-  if(!s)return;
-  s.cool-=dt;
-  for(let k=0;k<8&&s.cool<=0&&s.left-s.fly>0;k++){
-   const t=target(s);
-   if(t>=0){S.res[t]=1;s.fly++;const x=t%S.N,y=t/S.N|0;
-    S.bugs.push({si,c:s.c,t,x:holeX+(rnd()-.5)*20,y:holeY,tx:ox+(x+.5)*cell,ty:oy+(y+.5)*cell,ph:0,sp:260+rnd()*80,w:rnd()*6});
-    s.cool+=Math.max(.006,Math.min(.07,4/s.n))}
-   else s.cool=.15;
-  }
-  if(s.cool<-.1)s.cool=0;
- });
+ S.cool-=dt;
+ for(let k=0;k<12&&S.cool<=0&&S.evq.length;k++){const e=S.evq.shift(),t=e.p,x=t%S.N,y=t/S.N|0;
+  S.bugs.push({s:e.s,c:e.s.c,t,x:holeX+(rnd()-.5)*20,y:holeY,tx:ox+(x+.5)*cell,ty:oy+(y+.5)*cell,ph:0,sp:260+rnd()*80,w:rnd()*6});
+  S.cool+=Math.max(.004,Math.min(.05,1.5/(S.evq.length+30)))}
+ if(S.cool<-.1)S.cool=0;
  for(const b of S.bugs){
   const tx=b.ph?holeX:b.tx,ty=b.ph?holeY:b.ty;const dx=tx-b.x,dy=ty-b.y,d=Math.hypot(dx,dy);const mv=b.sp*dt*(1+W/600);
   b.a=Math.atan2(dy,dx);b.w+=dt*30;
   if(d<=mv){b.x=tx;b.y=ty;
-   if(!b.ph){b.ph=1;S.crumbs.push({x:b.tx,y:b.ty,vx:0,vy:0,l:.22,c:PAL[S.grid[b.t]],r:0,s:cell/2,pop:1});S.grid[b.t]=-1;S.res[b.t]=0;S.left--;const s=S.slots[b.si];s.left--;s.fly--;
+   if(!b.ph){b.ph=1;S.crumbs.push({x:b.tx,y:b.ty,vx:0,vy:0,l:.22,c:PAL[S.grid[b.t]],r:0,s:cell/2,pop:1});const done=bite(b.s,b.t);
     for(let k=0;k<(S.crumbs.length>400?1:3);k++)S.crumbs.push({x:b.x,y:b.y,vx:(rnd()-.5)*110,vy:-rnd()*110,l:.55,c:PAL[b.c],r:rnd()*6,s:2+rnd()*2.5});
     S.combo=S.t-S.lastEat<.3?S.combo+1:0;S.lastEat=S.t;
     if(S.combo%3==0)beep(520*Math.pow(2,Math.min(S.combo,36)/24),.035);
-    if(s.left<=0){S.slots[b.si]=null;S.freeze=.07;S.shk=Math.max(S.shk,.08);renderUI();sparks(holeX,holeY-14,12,[PAL[b.c],'#ffd43b','#fff']);beep(1046,.07);setTimeout(()=>beep(1568,.09),70)}else uiT=1;
+    if(done){S.freeze=.07;S.shk=Math.max(S.shk,.08);renderUI();sparks(holeX,holeY-14,12,[PAL[b.c],'#ffd43b','#fff']);beep(1046,.07);setTimeout(()=>beep(1568,.09),70)}else uiT=1;
    }else b.dead=1;
   }else{b.x+=dx/d*mv;b.y+=dy/d*mv}
  }
  S.bugs=S.bugs.filter(b=>!b.dead);
  if(S.left<=0&&!S.bugs.length){win();return}
- if(S.slots.every(s=>s)&&!S.bugs.length&&S.slots.every(s=>!canEat(s))){S.stuck+=dt;if(S.stuck>.6){if(pu.shd>0&&!S.shielded){S.shielded=true;usePU('shd');S.sc++;S.slots.push(null);S.stuck=0;renderUI();sparks(holeX,holeY-20,18,['#1fc8f5','#fff','#a8e6ff']);beep(660,.1);setTimeout(()=>beep(990,.14),100);hint(t('saved'))}else lose()}}else S.stuck=0;
+ if(S.over&&!S.bugs.length&&!S.evq.length){S.stuck+=dt;if(S.stuck>.6){if(pu.shd>0&&!S.shielded){S.shielded=true;usePU('shd');addSlot();S.stuck=0;renderUI();sparks(holeX,holeY-20,18,['#1fc8f5','#fff','#a8e6ff']);beep(660,.1);setTimeout(()=>beep(990,.14),100);hint(t('saved'))}else lose()}}else S.stuck=0;
 }
 function crumbsStep(dt){if(S.shk>0)S.shk-=dt;for(const c of S.crumbs){c.x+=c.vx*dt;c.y+=c.vy*dt;c.vy+=(c.pop?0:c.dust?40:300)*dt;if(c.dust){c.vx*=.95;c.s+=dt*8}c.l-=dt;c.r+=dt*8}S.crumbs=S.crumbs.filter(c=>c.l>0)}
 
@@ -458,7 +458,7 @@ function loop(now){
  if(S.freeze>0){S.freeze-=dt;dt=0}
  if(!paused&&S.state=='play'){dt*=speed;const n=speed>1?2:1;for(let k=0;k<n;k++)step(dt/n)}
  if(S.crumbs)crumbsStep(Math.min(.05,dt));
- if(uiT||(S.state=='play'&&(zzT+=1)%15==0)){updSlots();uiT=0}
+ if(uiT){updSlots();uiT=0}
  if($('map').classList.contains('hide'))draw();
  requestAnimationFrame(loop);
 }
@@ -480,9 +480,10 @@ function win(){S.state='win';level=Math.max(level,S.lv+1);try{localStorage.setIt
  {const e=$('gainN');let v=0;const t=setInterval(()=>{v=Math.min(gain,v+Math.ceil(gain/18));e.textContent='+'+v;if(v%3==0)beep(1200+v*4,.03);if(v>=gain)clearInterval(t)},40)}
  if(st<3)$('again').onclick=()=>{hide();build(S.lv)};
  $('next').onclick=()=>{hide();build(nx)};$('tomap').onclick=openMap},900)}
+function addSlot(){S.sc++;S.slots.push(null);S.lg.slots.push(null);S.over=isOver()}
 function lose(){S.state='lose';S.shk=.4;beep(300,.15);setTimeout(()=>beep(200,.3),150);
  show(`${hero('sad','wob')}<h2>${t('stuck')}</h2><p>${t('stuckP')}</p>${S.extra?'':`<button class="big" id="more">${t('more')}</button>`}<button class="big alt" id="retry">${t('retry')}</button><button class="big alt" id="tomap">${t('map')}</button>`);
- if(!S.extra)$('more').onclick=()=>{S.extra=true;S.sc++;S.slots.push(null);S.state='play';S.stuck=0;hide();renderUI()};
+ if(!S.extra)$('more').onclick=()=>{S.extra=true;addSlot();S.state='play';S.stuck=0;hide();renderUI()};
  $('retry').onclick=()=>{hide();build(S.lv)};$('tomap').onclick=openMap}
 $('pause').onclick=()=>{if(S.state!='play')return;paused=true;
  show(`<h2>${t('paused')}</h2><p>${t('level',S.lv)}</p><button class="big" id="res">${t('resume')}</button><button class="big alt" id="rst">${t('restart')}</button><button class="big alt" id="home">${t('map')}</button>`);
